@@ -64,7 +64,9 @@ if (root && sentinel && dataEl) {
 
   const nearBottom = () => sentinel.getBoundingClientRect().top < window.innerHeight + 1500;
 
+  let pending = 0; // 예약된 rAF (중복 예약 방지)
   const more = () => {
+    pending = 0;
     const end = Math.min(els.length + BATCH, all.length);
     for (let k = els.length; k < end; k++) {
       const el = make(k);
@@ -74,19 +76,20 @@ if (root && sentinel && dataEl) {
     if (els.length >= all.length) {
       io.disconnect();
       sentinel.remove();
-    } else if (nearBottom()) {
-      // 화면이 커서 한 번에 다 차지 않으면 이어서 더 붙인다
-      requestAnimationFrame(more);
+    } else if (nearBottom() && !pending) {
+      // 화면이 커서 한 번에 다 차지 않으면 다음 프레임에 이어서 더 붙인다
+      pending = requestAnimationFrame(more);
     }
   };
 
-  const io = new IntersectionObserver((entries) => entries.some((e) => e.isIntersecting) && more(), {
+  const io = new IntersectionObserver((entries) => entries.some((e) => e.isIntersecting) && !pending && more(), {
     rootMargin: "0px 0px 1500px 0px",
   });
 
+  root.classList.add("is-js");
   build();
   more();
-  io.observe(sentinel);
+  if (els.length < all.length) io.observe(sentinel);
 
   let t = 0;
   new ResizeObserver(() => {

@@ -175,7 +175,8 @@ img { display: block; max-width: 100%; height: auto; }
 .masonry.is-js > .masonry-col > * { margin: 0; }
 
 /* gallery: 무작위·무한 스크롤 (gallery.ts 가 .masonry-col 로 나눈다) */
-.gallery { display: flex; gap: var(--gap); align-items: flex-start; min-height: 60vh; }
+.gallery { display: flex; gap: var(--gap); align-items: flex-start; }
+.gallery.is-js { min-height: 60vh; }
 .gallery > .masonry-col { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: var(--gap); }
 .gallery .shot { transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.35s; }
 .gallery .shot:hover { transform: translateY(-2px); box-shadow: 0 0 0 1px rgb(var(--ink) / 0.16), 0 12px 40px -16px var(--shadow); }
