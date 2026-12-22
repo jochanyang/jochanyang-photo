@@ -4,10 +4,44 @@
   --muted: #8a8a8a;
   --line: #ececec;
   --soft: #f5f5f5;
+  --text: #444444;
+  --faint: #cccccc;
+  --header-bg: rgba(255, 255, 255, 0.92);
+  --on-fg: #ffffff;
+  --badge-bg: rgba(0, 0, 0, 0.55);
+  --lb-bg: #ffffff;
+  --lb-btn: #333333;
+  --lb-btn-hover: #000000;
+  --lb-btn-bg: rgba(0, 0, 0, 0.04);
+  --lb-btn-bg-hover: rgba(0, 0, 0, 0.1);
+  --shadow: rgba(0, 0, 0, 0.08);
+  color-scheme: light;
   --gap: 18px;
   --radius: 4px;
   --font: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", "Malgun Gothic", "Segoe UI", sans-serif;
 }
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #161616;
+    --fg: #ececec;
+    --muted: #8f8f8f;
+    --line: #2a2a2a;
+    --soft: #222222;
+    --text: #c4c4c4;
+    --faint: #4a4a4a;
+    --header-bg: rgba(22, 22, 22, 0.88);
+    --on-fg: #161616;
+    --badge-bg: rgba(0, 0, 0, 0.6);
+    --lb-bg: #161616;
+    --lb-btn: #d0d0d0;
+    --lb-btn-hover: #ffffff;
+    --lb-btn-bg: rgba(255, 255, 255, 0.06);
+    --lb-btn-bg-hover: rgba(255, 255, 255, 0.14);
+    --shadow: rgba(0, 0, 0, 0.5);
+    color-scheme: dark;
+  }
+}
+
 *,
 *::before,
 *::after { box-sizing: border-box; }
@@ -29,7 +63,7 @@ img { display: block; max-width: 100%; height: auto; }
 /* header / footer */
 .site-header {
   position: sticky; top: 0; z-index: 10;
-  background: rgba(255, 255, 255, 0.92);
+  background: var(--header-bg);
   backdrop-filter: saturate(180%) blur(10px);
   -webkit-backdrop-filter: saturate(180%) blur(10px);
   border-bottom: 1px solid var(--line);
@@ -65,7 +99,7 @@ img { display: block; max-width: 100%; height: auto; }
 .count {
   position: absolute; right: 10px; top: 10px;
   min-width: 26px; padding: 2px 8px;
-  border-radius: 999px; background: rgba(0, 0, 0, 0.55); color: #fff;
+  border-radius: 999px; background: var(--badge-bg); color: #fff;
   font-size: 11px; line-height: 18px; text-align: center;
 }
 .card-body { padding: 10px 2px 2px; }
@@ -78,12 +112,12 @@ img { display: block; max-width: 100%; height: auto; }
   display: inline-flex; align-items: center; justify-content: center;
   min-width: 38px; height: 38px; padding: 0 10px;
   border: 1px solid var(--line); border-radius: 999px;
-  font-size: 13px; color: #444; transition: all 0.15s;
+  font-size: 13px; color: var(--text); transition: all 0.15s;
 }
 a.pg:hover { border-color: var(--fg); color: var(--fg); }
-.pg.is-current { background: var(--fg); border-color: var(--fg); color: #fff; }
+.pg.is-current { background: var(--fg); border-color: var(--fg); color: var(--on-fg); }
 .pg-gap { border-color: transparent; color: var(--muted); }
-.pg.is-disabled { color: #ccc; }
+.pg.is-disabled { color: var(--faint); }
 
 /* post detail */
 .post { max-width: 1100px; margin: 0 auto; padding-top: 28px; }
@@ -92,7 +126,7 @@ a.pg:hover { border-color: var(--fg); color: var(--fg); }
 .post-head { text-align: center; padding: 24px 0 8px; }
 .post-head h1 { margin: 0; font-size: clamp(22px, 3vw, 30px); font-weight: 500; letter-spacing: -0.02em; }
 .post-meta { margin: 8px 0 0; color: var(--muted); font-size: 13px; display: flex; gap: 6px; justify-content: center; }
-.post-text { max-width: 640px; margin: 20px auto 36px; color: #444; font-size: 15px; text-align: center; overflow-wrap: anywhere; }
+.post-text { max-width: 640px; margin: 20px auto 36px; color: var(--text); font-size: 15px; text-align: center; overflow-wrap: anywhere; }
 .post-text p { margin: 0 0 4px; }
 .masonry-post { margin-top: 28px; }
 .shot { display: block; overflow: hidden; border-radius: var(--radius); background: var(--soft); cursor: zoom-in; }
@@ -114,11 +148,11 @@ a.pg:hover { border-color: var(--fg); color: var(--fg); }
 .lightbox {
   position: fixed; inset: 0; z-index: 100;
   display: flex; align-items: center; justify-content: center;
-  background: #fff;
+  background: var(--lb-bg);
 }
 .lightbox[hidden] { display: none; }
 .lb-figure { margin: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; max-width: 100%; max-height: 100%; }
-.lb-img { max-width: calc(100vw - 160px); max-height: calc(100vh - 150px); width: auto; height: auto; object-fit: contain; box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08); }
+.lb-img { max-width: calc(100vw - 160px); max-height: calc(100vh - 150px); width: auto; height: auto; object-fit: contain; box-shadow: 0 10px 40px var(--shadow); }
 .lb-caption { margin-top: 14px; display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 4px 12px; max-width: calc(100vw - 160px); font-size: 14px; text-align: center; }
 .lb-caption [hidden], .lb-caption[hidden] { display: none; }
 .lb-title { font-weight: 500; }
@@ -126,18 +160,18 @@ a.pg:hover { border-color: var(--fg); color: var(--fg); }
 .lb-link { color: var(--muted); font-size: 12px; border-bottom: 1px solid var(--line); }
 .lb-link:hover { color: var(--fg); border-color: var(--fg); }
 .lightbox button {
-  position: absolute; border: 0; background: transparent; color: #333;
+  position: absolute; border: 0; background: transparent; color: var(--lb-btn);
   font-size: 40px; line-height: 1; cursor: pointer; padding: 12px 16px; font-family: inherit;
 }
-.lightbox button:hover { color: #000; }
+.lightbox button:hover { color: var(--lb-btn-hover); }
 .lb-prev, .lb-next {
   top: 50%; transform: translateY(-50%);
   width: 56px; height: 56px; padding: 0 !important;
   border-radius: 50%; display: flex; align-items: center; justify-content: center;
-  background: rgba(0, 0, 0, 0.04) !important; font-size: 34px !important;
+  background: var(--lb-btn-bg) !important; font-size: 34px !important;
   transition: background 0.15s;
 }
-.lb-prev:hover, .lb-next:hover { background: rgba(0, 0, 0, 0.1) !important; }
+.lb-prev:hover, .lb-next:hover { background: var(--lb-btn-bg-hover) !important; }
 .lb-close { top: 10px; right: 14px; }
 .lb-prev { left: 20px; }
 .lb-next { right: 20px; }
@@ -157,4 +191,11 @@ a.pg:hover { border-color: var(--fg); color: var(--fg); }
   .lb-prev, .lb-next { top: auto; bottom: 6px; transform: none; width: 48px; height: 48px; }
   .lb-prev { left: 12px; }
   .lb-next { right: 12px; }
+}
+
+/* 다크: 어두운 배경에서 사진이 너무 튀지 않게 아주 살짝 낮춘다 (마우스 올리면 원래대로).
+   같은 명시도의 기본 hover 규칙보다 뒤에 있어야 하므로 파일 끝에 둔다. */
+@media (prefers-color-scheme: dark) {
+  .card-media img, .shot img { opacity: 0.94; }
+  .card:hover .card-media img, .shot:hover img { opacity: 1; }
 }
