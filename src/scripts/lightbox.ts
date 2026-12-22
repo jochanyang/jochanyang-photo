@@ -1,4 +1,4 @@
-// 사진 팝업: [data-lb-index] 클릭으로 열기, ‹ ›·←/→·스와이프로 이전/다음, Esc·배경 클릭으로 닫기
+// 사진 팝업: [data-lb-index] 클릭으로 열기 (나중에 추가된 요소도 됨), ‹ ›·←/→·스와이프로 이전/다음, Esc·배경 클릭으로 닫기
 interface LbItem {
   src: string;
   alt: string;
@@ -11,7 +11,9 @@ const box = document.querySelector<HTMLElement>(".lightbox");
 const dataEl = document.getElementById("lb-data");
 
 if (box && dataEl) {
-  const items: LbItem[] = JSON.parse(dataEl.textContent || "[]");
+  const initial: LbItem[] = JSON.parse(dataEl.textContent || "[]");
+  // 무작위 갤러리처럼 화면에서 순서를 정하는 경우 window.__lbItems 를 우선 쓴다
+  const list = (): LbItem[] => (window as unknown as { __lbItems?: LbItem[] }).__lbItems ?? initial;
   const img = box.querySelector<HTMLImageElement>(".lb-img")!;
   const count = box.querySelector<HTMLElement>(".lb-count")!;
   const caption = box.querySelector<HTMLElement>(".lb-caption")!;
@@ -22,11 +24,13 @@ if (box && dataEl) {
   let lastFocus: Element | null = null;
 
   const preload = (i: number) => {
+    const items = list();
     const it = items[(i + items.length) % items.length];
     if (it) new Image().src = it.src;
   };
 
   const show = (i: number) => {
+    const items = list();
     idx = (i + items.length) % items.length;
     const it = items[idx];
     img.src = it.src;
@@ -46,7 +50,7 @@ if (box && dataEl) {
     }
   };
   const step = (d: number) => {
-    if (items.length > 1) show(idx + d);
+    if (list().length > 1) show(idx + d);
   };
   const open = (i: number) => {
     lastFocus = document.activeElement;
@@ -64,16 +68,16 @@ if (box && dataEl) {
     (lastFocus as HTMLElement | null)?.focus?.();
   };
 
-  document.querySelectorAll<HTMLElement>("[data-lb-index]").forEach((el) =>
-    el.addEventListener("click", (e) => {
-      // 새 탭으로 열기(Ctrl/Cmd/Shift/가운데 버튼)는 링크 그대로 둔다
-      if (e instanceof MouseEvent && (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0)) return;
-      const i = Number(el.dataset.lbIndex);
-      if (!Number.isInteger(i) || !items[i]) return;
-      e.preventDefault();
-      open(i);
-    })
-  );
+  document.addEventListener("click", (e) => {
+    const el = (e.target as Element | null)?.closest?.<HTMLElement>("[data-lb-index]");
+    if (!el) return;
+    // 새 탭으로 열기(Ctrl/Cmd/Shift/가운데 버튼)는 링크 그대로 둔다
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+    const i = Number(el.dataset.lbIndex);
+    if (!Number.isInteger(i) || !list()[i]) return;
+    e.preventDefault();
+    open(i);
+  });
   box.querySelector(".lb-close")!.addEventListener("click", close);
   box.querySelector(".lb-prev")!.addEventListener("click", (e) => (e.stopPropagation(), step(-1)));
   box.querySelector(".lb-next")!.addEventListener("click", (e) => (e.stopPropagation(), step(1)));

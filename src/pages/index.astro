@@ -1,4 +1,15 @@
 ---
-import ListPage from "../components/ListPage.astro";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Gallery from "../components/Gallery.astro";
+import { getPhotoPosts } from "../lib/photos";
+
+const first = getPhotoPosts()[0]?.photos[0]?.src;
 ---
-<ListPage page={1} />
+<BaseLayout image={first}>
+  <section class="intro">
+    <p class="eyebrow">Photographs</p>
+    <h1>사진 기록</h1>
+    <p>블로그 '사진' 카테고리의 기록</p>
+  </section>
+  <Gallery />
+</BaseLayout>
