@@ -2,23 +2,21 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import PostGrid from "./PostGrid.astro";
 import Pagination from "./Pagination.astro";
-import { getPage, getPhotoPosts, pageCount } from "../lib/photos";
+import { getPage, pageCount } from "../lib/photos";
 
 interface Props {
   page: number;
 }
 const { page } = Astro.props;
-const all = getPhotoPosts();
 const total = pageCount();
 const posts = getPage(page);
-const photoCount = all.reduce((s, p) => s + p.photos.length, 0);
 ---
 <BaseLayout title={page > 1 ? `${page}페이지` : undefined} image={posts[0]?.photos[0]?.src}>
   {page === 1 ? (
     <section class="intro">
       <p class="eyebrow">Photographs</p>
       <h1>사진 기록</h1>
-      <p>블로그 '사진' 카테고리의 기록 · {all.length}개의 이야기, {photoCount}장의 사진</p>
+      <p>블로그 '사진' 카테고리의 기록</p>
     </section>
   ) : (
     <section class="intro intro-sm">
