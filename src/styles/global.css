@@ -58,6 +58,29 @@
   --shadow: rgba(0, 0, 0, 0.5);
 }
 
+/* JS 가 꺼져 있으면(테마 스크립트가 못 돌면) 시스템 설정을 따른다 */
+@media (prefers-color-scheme: dark) {
+  html:not(.theme-js) {
+    color-scheme: dark;
+    --ink: 255 255 255;
+    --page-card-top: rgb(255 255 255 / 0.045);
+    --page-card-bottom: rgb(255 255 255 / 0.015);
+    --page-card-shadow: none;
+    --page-glow-a: oklch(0.55 0.18 270 / 0.22);
+    --page-glow-b: oklch(0.6 0.15 200 / 0.14);
+    --page-dot: rgb(255 255 255 / 0.07);
+    --background: oklch(0.13 0.005 270);
+    --foreground: oklch(0.98 0 0);
+    --subtle: oklch(0.55 0.005 270);
+    --muted-foreground: oklch(0.65 0 0);
+    --border: oklch(0.3 0 0);
+    --ring: oklch(0.65 0.15 240);
+    --header-bg: rgb(11 11 15 / 0.7);
+    --badge-bg: rgba(0, 0, 0, 0.6);
+    --shadow: rgba(0, 0, 0, 0.5);
+  }
+}
+
 *,
 *::before,
 *::after { box-sizing: border-box; }
@@ -145,11 +168,11 @@ img { display: block; max-width: 100%; height: auto; }
 .intro a { text-decoration: underline; }
 .intro-sm { padding: 40px 0 28px; }
 .intro-sm h1 { font-size: 28px; }
-.eyebrow {
+.intro .eyebrow {
   display: flex; align-items: center; gap: 12px; margin: 0 0 8px;
   font-family: var(--mono); font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--subtle);
 }
-.eyebrow::after { content: ""; height: 1px; flex: 1; max-width: 320px; background: linear-gradient(to right, var(--border), transparent); }
+.intro .eyebrow::after { content: ""; height: 1px; flex: 1; max-width: 320px; background: linear-gradient(to right, var(--border), transparent); }
 
 /* masonry: JS 가 열(.masonry-col)로 나눈다. JS 가 없으면 CSS columns 로 표시 */
 .masonry { columns: 4 260px; column-gap: var(--gap); }
@@ -190,7 +213,7 @@ img { display: block; max-width: 100%; height: auto; }
 }
 a.pg:hover { border-color: var(--fg); color: var(--fg); }
 .pg.is-current { background: var(--fg); border-color: var(--fg); color: var(--on-fg); }
-.pg-gap { border-color: transparent; color: var(--muted); }
+.pg-gap { border-color: transparent; background: transparent; color: var(--muted); }
 .pg.is-disabled { color: var(--faint); }
 
 /* post detail */
@@ -280,6 +303,10 @@ a.pg:hover { border-color: var(--fg); color: var(--fg); }
    같은 명시도의 기본 hover 규칙보다 뒤에 있어야 하므로 파일 끝에 둔다. */
 .dark :is(.card-media img, .shot img) { opacity: 0.94; }
 .dark :is(.card:hover .card-media img, .shot:hover img) { opacity: 1; }
+@media (prefers-color-scheme: dark) {
+  html:not(.theme-js) :is(.card-media img, .shot img) { opacity: 0.94; }
+  html:not(.theme-js) :is(.card:hover .card-media img, .shot:hover img) { opacity: 1; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   .theme-switch button, .card, .card-media img { transition: none; }
