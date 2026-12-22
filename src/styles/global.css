@@ -40,9 +40,6 @@
     --shadow: rgba(0, 0, 0, 0.5);
     color-scheme: dark;
   }
-  /* 어두운 배경에서 사진이 너무 튀지 않게 아주 살짝 낮춘다 (마우스 올리면 원래대로) */
-  .card-media img, .shot img { opacity: 0.94; }
-  .card:hover .card-media img, .shot:hover img { opacity: 1; }
 }
 
 *,
@@ -194,4 +191,11 @@ a.pg:hover { border-color: var(--fg); color: var(--fg); }
   .lb-prev, .lb-next { top: auto; bottom: 6px; transform: none; width: 48px; height: 48px; }
   .lb-prev { left: 12px; }
   .lb-next { right: 12px; }
+}
+
+/* 다크: 어두운 배경에서 사진이 너무 튀지 않게 아주 살짝 낮춘다 (마우스 올리면 원래대로).
+   같은 명시도의 기본 hover 규칙보다 뒤에 있어야 하므로 파일 끝에 둔다. */
+@media (prefers-color-scheme: dark) {
+  .card-media img, .shot img { opacity: 0.94; }
+  .card:hover .card-media img, .shot:hover img { opacity: 1; }
 }
