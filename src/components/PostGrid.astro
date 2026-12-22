@@ -1,0 +1,34 @@
+---
+import type { PhotoPost } from "../lib/photos";
+import { formatDate } from "../lib/photos";
+
+interface Props {
+  posts: PhotoPost[];
+  eager?: number;
+}
+const { posts, eager = 4 } = Astro.props;
+---
+<div class="masonry" data-masonry>
+  {posts.map((post, i) => {
+    const cover = post.photos[0];
+    return (
+      <a class="card" href={`/p/${post.logNo}/`}>
+        <figure class="card-media">
+          <img
+            src={cover.src}
+            width={cover.width}
+            height={cover.height}
+            alt={post.title}
+            loading={i < eager ? "eager" : "lazy"}
+            decoding="async"
+          />
+          {post.photos.length > 1 && <span class="count" aria-label={`사진 ${post.photos.length}장`}>{post.photos.length}</span>}
+        </figure>
+        <div class="card-body">
+          <h2 class="card-title">{post.title}</h2>
+          <time class="card-date" datetime={post.date}>{formatDate(post.date)}</time>
+        </div>
+      </a>
+    );
+  })}
+</div>
