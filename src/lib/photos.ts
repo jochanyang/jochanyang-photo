@@ -1,10 +1,10 @@
-// 블로그 런타임 데이터(/home/djo/data/blog)에서 '사진' 카테고리 글만 읽어 사진 목록을 만든다.
+// 블로그 런타임 데이터(PHOTO_DATA_DIR, 기본 ./blog-data)에서 '사진' 카테고리 글만 읽어 사진 목록을 만든다.
 import fs from "node:fs";
 import path from "node:path";
 import yaml from "js-yaml";
 import { imageSize } from "image-size";
 
-export const DATA_DIR = path.resolve(process.env.PHOTO_DATA_DIR || "/home/djo/data/blog");
+export const DATA_DIR = path.resolve(process.env.PHOTO_DATA_DIR || "blog-data");
 export const POSTS_DIR = path.join(DATA_DIR, "posts");
 export const MEDIA_DIR = path.join(DATA_DIR, "media", "images");
 export const CATEGORY_NAME = process.env.PHOTO_CATEGORY_NAME || "사진";
