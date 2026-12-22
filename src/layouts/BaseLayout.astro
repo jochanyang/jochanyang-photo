@@ -52,6 +52,9 @@ const ogImage = image ? new URL(image, Astro.site).toString() : undefined;
         }
         apply(saved() || sys());
         mq.addEventListener("change", function () { if (!saved()) apply(sys()); });
+        // 뒤로가기(bfcache) 복원·다른 탭에서 바꾼 경우에도 맞춘다
+        window.addEventListener("pageshow", function (e) { if (e.persisted) apply(saved() || sys()); });
+        window.addEventListener("storage", function (e) { if (e.key === KEY || e.key === null) apply(saved() || sys()); });
         document.addEventListener("DOMContentLoaded", function () {
           apply(d.getAttribute("data-theme"));
           var b = document.querySelector(".theme-toggle");
