@@ -54,16 +54,24 @@ function parse(file: string): { data: Record<string, any>; body: string } | null
   const raw = fs.readFileSync(file, "utf-8");
   const m = raw.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/);
   if (!m) return null;
-  const data = yaml.load(m[1]);
+  let data: unknown;
+  try {
+    data = yaml.load(m[1]);
+  } catch {
+    return null; // 프론트매터가 깨진 글 하나 때문에 전체 빌드가 멈추지 않게 건너뛴다
+  }
   if (!data || typeof data !== "object") return null;
   return { data: data as Record<string, any>, body: m[2] };
 }
 
 const ENTITIES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', "#39": "'", apos: "'", nbsp: " " };
+function codePoint(cp: number, all: string): string {
+  return Number.isInteger(cp) && cp > 0 && cp <= 0x10ffff ? String.fromCodePoint(cp) : all;
+}
 function decode(s: string): string {
   return s
-    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
-    .replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)))
+    .replace(/&#(\d+);/g, (all, n) => codePoint(Number(n), all))
+    .replace(/&#x([0-9a-f]+);/gi, (all, n) => codePoint(parseInt(n, 16), all))
     .replace(/&([a-z#0-9]+);/gi, (all, k) => ENTITIES[k.toLowerCase()] ?? all);
 }
 
@@ -110,7 +118,11 @@ function extractPhotos(logNo: string, body: string): Photo[] {
     const abs = path.resolve(MEDIA_DIR, file);
     if (!abs.startsWith(MEDIA_DIR + path.sep) || !fs.existsSync(abs)) continue;
     try {
-      const { width, height } = imageSize(fs.readFileSync(abs));
+      const dim = imageSize(fs.readFileSync(abs));
+      // EXIF 방향 5~8 은 브라우저가 90° 돌려 보여주므로 가로·세로를 바꾼다
+      const rotated = (dim.orientation ?? 1) >= 5;
+      const width = rotated ? dim.height : dim.width;
+      const height = rotated ? dim.width : dim.height;
       if (!width || !height || Math.min(width, height) < MIN_SIDE) continue;
       photos.push({ src: `/images/${file}`, file, width, height });
     } catch {
@@ -118,6 +130,12 @@ function extractPhotos(logNo: string, body: string): Photo[] {
     }
   }
   return photos;
+}
+
+// 따옴표 없는 날짜는 js-yaml 이 Date 로 읽으므로 문자열로 되돌린다
+function toIsoDate(v: unknown): string {
+  if (v instanceof Date) return isNaN(v.getTime()) ? "" : v.toISOString();
+  return v == null ? "" : String(v);
 }
 
 let cache: PhotoPost[] | null = null;
@@ -143,7 +161,7 @@ export function getPhotoPosts(): PhotoPost[] {
     posts.push({
       logNo,
       title: String(data.title ?? "").trim() || "(제목 없음)",
-      date: String(data.date ?? ""),
+      date: toIsoDate(data.date),
       tags: Array.isArray(data.tags) ? data.tags.map(String) : [],
       texts: extractTexts(body),
       naverUrl: data.naverUrl ? String(data.naverUrl) : null,
