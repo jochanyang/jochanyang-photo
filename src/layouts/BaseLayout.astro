@@ -56,10 +56,10 @@ const ogImage = image ? new URL(image, Astro.site).toString() : undefined;
     <main class="wrap">
       <slot />
     </main>
-    <!-- 푸터: 블로그와 같은 구성 (www 와 같은 모노 글꼴) -->
-    <footer class="wrap site-footer">
-      <div class="footer-inner">
-        <p>© {new Date().getFullYear()} JOCHANYANG · {photoCount.toLocaleString()} PHOTOS</p>
+    <!-- 푸터: 블로그와 같은 구성 (www 와 같은 모노 글꼴), 헤더처럼 화면 아래에 고정 -->
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p>© {new Date().getFullYear()} JOCHANYANG<span class="footer-count"> · {photoCount.toLocaleString()} PHOTOS</span></p>
         <div class="footer-links">
           <a href="https://blog.jochanyang.com/" target="_blank" rel="noopener noreferrer">블로그</a>
           <a href="https://www.jochanyang.com" target="_blank" rel="noopener noreferrer">jochanyang.com</a>
