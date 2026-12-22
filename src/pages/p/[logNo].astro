@@ -1,6 +1,6 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import { formatDate, getPhotoPosts, PAGE_SIZE } from "../../lib/photos";
+import { formatDate, getPhotoPosts } from "../../lib/photos";
 import type { PhotoPost } from "../../lib/photos";
 import Lightbox from "../../components/Lightbox.astro";
 
@@ -12,7 +12,6 @@ export function getStaticPaths() {
       post,
       newer: posts[i - 1] ?? null,
       older: posts[i + 1] ?? null,
-      listPage: Math.floor(i / PAGE_SIZE) + 1,
     },
   }));
 }
@@ -21,10 +20,9 @@ interface Props {
   post: PhotoPost;
   newer: PhotoPost | null;
   older: PhotoPost | null;
-  listPage: number;
 }
-const { post, newer, older, listPage } = Astro.props;
-const back = listPage === 1 ? "/" : `/page/${listPage}/`;
+const { post, newer, older } = Astro.props;
+const back = "/";
 const description = post.texts.join(" ").slice(0, 150) || post.title;
 const cols = post.photos.length >= 6 ? 3 : post.photos.length >= 2 ? 2 : 1;
 ---

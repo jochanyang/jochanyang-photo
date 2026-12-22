@@ -8,7 +8,6 @@ export const DATA_DIR = path.resolve(process.env.PHOTO_DATA_DIR || "blog-data");
 export const POSTS_DIR = path.join(DATA_DIR, "posts");
 export const MEDIA_DIR = path.join(DATA_DIR, "media", "images");
 export const CATEGORY_NAME = process.env.PHOTO_CATEGORY_NAME || "사진";
-export const PAGE_SIZE = 24;
 // 이모티콘·아이콘 같은 작은 이미지는 사진에서 뺀다
 const MIN_SIDE = 200;
 
@@ -154,14 +153,6 @@ export function getPhotoPosts(): PhotoPost[] {
   posts.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
   cache = posts;
   return posts;
-}
-
-export function pageCount(): number {
-  return Math.max(1, Math.ceil(getPhotoPosts().length / PAGE_SIZE));
-}
-
-export function getPage(page: number): PhotoPost[] {
-  return getPhotoPosts().slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
 }
 
 export function formatDate(iso: string): string {

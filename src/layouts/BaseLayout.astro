@@ -4,6 +4,7 @@ import "@fontsource-variable/geist-mono";
 import "../styles/global.css";
 import ThemeScript from "../components/ThemeScript.astro";
 import ThemeSwitch from "../components/ThemeSwitch.astro";
+import { getPhotoPosts } from "../lib/photos";
 
 interface Props {
   title?: string;
@@ -12,6 +13,7 @@ interface Props {
 }
 const SITE = "조찬양 사진";
 const { title, description = "조찬양 블로그의 사진 기록을 모은 갤러리", image } = Astro.props;
+const photoCount = getPhotoPosts().reduce((n, p) => n + p.photos.length, 0);
 const fullTitle = title ? `${title} · ${SITE}` : SITE;
 const canonical = new URL(Astro.url.pathname, Astro.site).toString();
 const ogImage = image ? new URL(image, Astro.site).toString() : undefined;
@@ -54,13 +56,14 @@ const ogImage = image ? new URL(image, Astro.site).toString() : undefined;
     <main class="wrap">
       <slot />
     </main>
+    <!-- 푸터: 블로그와 같은 구성 (www 와 같은 모노 글꼴) -->
     <footer class="wrap site-footer">
       <div class="footer-inner">
-        <span>© {new Date().getFullYear()} JOCHANYANG</span>
-        <span class="footer-links">
-          <a href="https://blog.jochanyang.com/" target="_blank" rel="noopener">blog.jochanyang.com</a>
-          <a href="https://www.jochanyang.com/" target="_blank" rel="noopener">jochanyang.com</a>
-        </span>
+        <p>© {new Date().getFullYear()} JOCHANYANG · {photoCount.toLocaleString()} PHOTOS</p>
+        <div class="footer-links">
+          <a href="https://blog.jochanyang.com/" target="_blank" rel="noopener noreferrer">블로그</a>
+          <a href="https://www.jochanyang.com" target="_blank" rel="noopener noreferrer">jochanyang.com</a>
+        </div>
       </div>
     </footer>
     <script src="../scripts/masonry.ts"></script>

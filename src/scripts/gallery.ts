@@ -1,0 +1,96 @@
+// 무작위 순서 + 무한 스크롤 매슨리.
+// 이미지 width/height 로 비율을 알고 있으므로 로딩 전에도 가장 짧은 열을 계산할 수 있다.
+type Item = [string, number, number, string]; // [src, width, height, 제목]
+
+const root = document.getElementById("gallery");
+const sentinel = document.getElementById("gallery-sentinel");
+const dataEl = document.getElementById("gallery-data");
+
+if (root && sentinel && dataEl) {
+  const all: Item[] = JSON.parse(dataEl.textContent || "[]");
+  // Fisher–Yates 섞기
+  for (let i = all.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [all[i], all[j]] = [all[j], all[i]];
+  }
+  // 팝업은 화면과 같은 순서로 전체 사진을 넘긴다 (lightbox.ts 가 읽는다)
+  (window as unknown as { __lbItems: unknown }).__lbItems = all.map(([src, , , t]) => ({ src, alt: t, title: t }));
+
+  const BATCH = 30;
+  const els: HTMLElement[] = [];
+  let cols: HTMLElement[] = [];
+  let heights: number[] = [];
+
+  const colsFor = (w: number) => (w >= 1100 ? 4 : w >= 760 ? 3 : w >= 300 ? 2 : 1);
+  // 열 너비를 1 로 본 높이 (+ 간격 몫)
+  const ratio = (k: number) => all[k][2] / all[k][1] + 0.06;
+
+  const place = (el: HTMLElement) => {
+    let c = 0;
+    for (let i = 1; i < cols.length; i++) if (heights[i] < heights[c] - 1e-6) c = i;
+    cols[c].appendChild(el);
+    heights[c] += ratio(Number(el.dataset.lbIndex));
+  };
+
+  const build = () => {
+    const n = colsFor(root.clientWidth);
+    if (n === cols.length) return;
+    cols = Array.from({ length: n }, () => {
+      const c = document.createElement("div");
+      c.className = "masonry-col";
+      return c;
+    });
+    heights = new Array(n).fill(0);
+    root.replaceChildren(...cols);
+    els.forEach(place);
+  };
+
+  const make = (k: number) => {
+    const [src, w, h, t] = all[k];
+    const a = document.createElement("a");
+    a.className = "shot";
+    a.href = src;
+    a.dataset.lbIndex = String(k);
+    const img = document.createElement("img");
+    img.src = src;
+    img.width = w;
+    img.height = h;
+    img.alt = t;
+    img.loading = k < 8 ? "eager" : "lazy";
+    img.decoding = "async";
+    a.appendChild(img);
+    return a;
+  };
+
+  const nearBottom = () => sentinel.getBoundingClientRect().top < window.innerHeight + 1500;
+
+  const more = () => {
+    const end = Math.min(els.length + BATCH, all.length);
+    for (let k = els.length; k < end; k++) {
+      const el = make(k);
+      els.push(el);
+      place(el);
+    }
+    if (els.length >= all.length) {
+      io.disconnect();
+      sentinel.remove();
+    } else if (nearBottom()) {
+      // 화면이 커서 한 번에 다 차지 않으면 이어서 더 붙인다
+      requestAnimationFrame(more);
+    }
+  };
+
+  const io = new IntersectionObserver((entries) => entries.some((e) => e.isIntersecting) && more(), {
+    rootMargin: "0px 0px 1500px 0px",
+  });
+
+  build();
+  more();
+  io.observe(sentinel);
+
+  let t = 0;
+  new ResizeObserver(() => {
+    cancelAnimationFrame(t);
+    t = requestAnimationFrame(build);
+  }).observe(root);
+}

@@ -9,11 +9,13 @@ export interface LbItem {
 }
 interface Props {
   items: LbItem[];
+  /** "3 / 57" 같은 번호 표시 */
+  count?: boolean;
 }
-const { items } = Astro.props;
+const { items, count = true } = Astro.props;
 ---
 <script type="application/json" id="lb-data" set:html={JSON.stringify(items).replace(/</g, "\\u003c")} />
-<div class="lightbox" hidden aria-hidden="true" role="dialog" aria-modal="true" aria-label="사진 보기">
+<div class="lightbox" data-no-count={count ? undefined : ""} hidden aria-hidden="true" role="dialog" aria-modal="true" aria-label="사진 보기">
   <button class="lb-close" type="button" aria-label="닫기">×</button>
   <button class="lb-prev" type="button" aria-label="이전 사진">‹</button>
   <figure class="lb-figure">
