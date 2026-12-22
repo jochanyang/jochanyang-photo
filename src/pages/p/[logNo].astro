@@ -1,0 +1,78 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { formatDate, getPhotoPosts, PAGE_SIZE } from "../../lib/photos";
+import type { PhotoPost } from "../../lib/photos";
+
+export function getStaticPaths() {
+  const posts = getPhotoPosts();
+  return posts.map((post, i) => ({
+    params: { logNo: post.logNo },
+    props: {
+      post,
+      newer: posts[i - 1] ?? null,
+      older: posts[i + 1] ?? null,
+      listPage: Math.floor(i / PAGE_SIZE) + 1,
+    },
+  }));
+}
+
+interface Props {
+  post: PhotoPost;
+  newer: PhotoPost | null;
+  older: PhotoPost | null;
+  listPage: number;
+}
+const { post, newer, older, listPage } = Astro.props;
+const back = listPage === 1 ? "/" : `/page/${listPage}/`;
+const description = post.texts.join(" ").slice(0, 150) || post.title;
+const cols = post.photos.length >= 6 ? 3 : post.photos.length >= 2 ? 2 : 1;
+---
+<BaseLayout title={post.title} description={description} image={post.photos[0].src}>
+  <article class="post">
+    <a class="back" href={back}>← 목록</a>
+    <header class="post-head">
+      <h1>{post.title}</h1>
+      <p class="post-meta">
+        <time datetime={post.date}>{formatDate(post.date)}</time>
+        <span>·</span>
+        <span>사진 {post.photos.length}장</span>
+      </p>
+    </header>
+
+    {post.texts.length > 0 && (
+      <div class="post-text">
+        {post.texts.map((t) => <p>{t}</p>)}
+      </div>
+    )}
+
+    <div class="masonry masonry-post" data-masonry data-max-cols={cols} data-lightbox>
+      {post.photos.map((p, i) => (
+        <a class="shot" href={p.src} data-index={i}>
+          <img src={p.src} width={p.width} height={p.height} alt={`${post.title} ${i + 1}`} loading={i < 4 ? "eager" : "lazy"} decoding="async" />
+        </a>
+      ))}
+    </div>
+
+    {post.tags.length > 0 && (
+      <ul class="tags">
+        {post.tags.map((t) => <li>#{t}</li>)}
+      </ul>
+    )}
+
+    <p class="origin"><a href={post.blogUrl}>블로그에서 글 보기 ↗</a></p>
+
+    <nav class="post-nav">
+      {newer ? <a href={`/p/${newer.logNo}/`}><small>← 최신</small><span>{newer.title}</span></a> : <span />}
+      {older ? <a class="older" href={`/p/${older.logNo}/`}><small>이전 →</small><span>{older.title}</span></a> : <span />}
+    </nav>
+  </article>
+
+  <div class="lightbox" hidden aria-hidden="true" role="dialog" aria-label="사진 보기">
+    <button class="lb-close" type="button" aria-label="닫기">×</button>
+    <button class="lb-prev" type="button" aria-label="이전 사진">‹</button>
+    <img class="lb-img" alt="" />
+    <button class="lb-next" type="button" aria-label="다음 사진">›</button>
+    <div class="lb-count"></div>
+  </div>
+  <script src="../../scripts/lightbox.ts"></script>
+</BaseLayout>
