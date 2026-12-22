@@ -7,7 +7,6 @@
   --page-card-shadow: 0 1px 2px rgb(15 18 30 / 0.04), 0 4px 16px -8px rgb(15 18 30 / 0.08);
   --page-glow-a: oklch(0.7 0.14 270 / 0.22);
   --page-glow-b: oklch(0.8 0.1 200 / 0.25);
-  --page-dot: rgb(15 18 30 / 0.08);
   --background: oklch(0.985 0.003 270);
   --foreground: oklch(0.15 0 0);
   --subtle: oklch(0.54 0.005 270);
@@ -46,7 +45,6 @@
   --page-card-shadow: none;
   --page-glow-a: oklch(0.55 0.18 270 / 0.22);
   --page-glow-b: oklch(0.6 0.15 200 / 0.14);
-  --page-dot: rgb(255 255 255 / 0.07);
   --background: oklch(0.13 0.005 270);
   --foreground: oklch(0.98 0 0);
   --subtle: oklch(0.55 0.005 270);
@@ -68,7 +66,6 @@
     --page-card-shadow: none;
     --page-glow-a: oklch(0.55 0.18 270 / 0.22);
     --page-glow-b: oklch(0.6 0.15 200 / 0.14);
-    --page-dot: rgb(255 255 255 / 0.07);
     --background: oklch(0.13 0.005 270);
     --foreground: oklch(0.98 0 0);
     --subtle: oklch(0.55 0.005 270);
@@ -99,19 +96,12 @@ a { color: inherit; text-decoration: none; }
 img { display: block; max-width: 100%; height: auto; }
 .wrap { width: 100%; max-width: 1360px; margin: 0 auto; padding: 0 24px; }
 
-/* 배경: 은은한 빛 + 점 격자 (화면에 고정) */
+/* 배경: 은은한 빛 (화면에 고정) */
 .page-bg {
   position: fixed; inset: 0; z-index: -1; pointer-events: none;
   background:
     radial-gradient(40rem 28rem at 12% -10%, var(--page-glow-a), transparent 70%),
     radial-gradient(36rem 26rem at 100% 110%, var(--page-glow-b), transparent 70%);
-}
-.page-bg::after {
-  content: ""; position: absolute; inset: 0;
-  background-image: radial-gradient(var(--page-dot) 1px, transparent 1px);
-  background-size: 22px 22px;
-  mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, #000 30%, transparent 100%);
-  -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, #000 30%, transparent 100%);
 }
 /* 프로필 그림 테두리 */
 .avatar-ring {
