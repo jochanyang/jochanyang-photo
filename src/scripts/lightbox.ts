@@ -1,23 +1,45 @@
-// 상세 페이지 사진 크게 보기: 클릭으로 열기, ←/→·스와이프로 이동, Esc·배경 클릭으로 닫기
-const box = document.querySelector<HTMLElement>(".lightbox");
-const gallery = document.querySelector<HTMLElement>("[data-lightbox]");
+// 사진 팝업: [data-lb-index] 클릭으로 열기, ‹ ›·←/→·스와이프로 이전/다음, Esc·배경 클릭으로 닫기
+interface LbItem {
+  src: string;
+  alt: string;
+  title?: string;
+  date?: string;
+  href?: string;
+}
 
-if (box && gallery) {
-  const shots = Array.from(gallery.querySelectorAll<HTMLAnchorElement>("a.shot")).sort(
-    (a, b) => Number(a.dataset.index) - Number(b.dataset.index)
-  );
+const box = document.querySelector<HTMLElement>(".lightbox");
+const dataEl = document.getElementById("lb-data");
+
+if (box && dataEl) {
+  const items: LbItem[] = JSON.parse(dataEl.textContent || "[]");
   const img = box.querySelector<HTMLImageElement>(".lb-img")!;
   const count = box.querySelector<HTMLElement>(".lb-count")!;
+  const caption = box.querySelector<HTMLElement>(".lb-caption")!;
+  const title = box.querySelector<HTMLElement>(".lb-title")!;
+  const date = box.querySelector<HTMLElement>(".lb-date")!;
+  const link = box.querySelector<HTMLAnchorElement>(".lb-link")!;
   let idx = 0;
   let lastFocus: Element | null = null;
 
+  const preload = (i: number) => {
+    const it = items[(i + items.length) % items.length];
+    if (it) new Image().src = it.src;
+  };
+
   const show = (i: number) => {
-    idx = (i + shots.length) % shots.length;
-    const a = shots[idx];
-    img.src = a.href;
-    img.alt = a.querySelector("img")?.alt || "";
-    count.textContent = `${idx + 1} / ${shots.length}`;
-    box.classList.toggle("single", shots.length < 2);
+    idx = (i + items.length) % items.length;
+    const it = items[idx];
+    img.src = it.src;
+    img.alt = it.alt;
+    title.textContent = it.title || "";
+    date.textContent = it.date || "";
+    link.hidden = !it.href;
+    if (it.href) link.href = it.href;
+    caption.hidden = !it.title && !it.href;
+    count.textContent = `${idx + 1} / ${items.length}`;
+    box.classList.toggle("single", items.length < 2);
+    preload(idx + 1);
+    preload(idx - 1);
   };
   const open = (i: number) => {
     lastFocus = document.activeElement;
@@ -35,9 +57,12 @@ if (box && gallery) {
     (lastFocus as HTMLElement | null)?.focus?.();
   };
 
-  shots.forEach((a, i) =>
-    a.addEventListener("click", (e) => {
-      if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+  document.querySelectorAll<HTMLElement>("[data-lb-index]").forEach((el) =>
+    el.addEventListener("click", (e) => {
+      // 새 탭으로 열기(Ctrl/Cmd/Shift/가운데 버튼)는 링크 그대로 둔다
+      if (e instanceof MouseEvent && (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0)) return;
+      const i = Number(el.dataset.lbIndex);
+      if (!Number.isInteger(i) || !items[i]) return;
       e.preventDefault();
       open(i);
     })
@@ -46,7 +71,7 @@ if (box && gallery) {
   box.querySelector(".lb-prev")!.addEventListener("click", (e) => (e.stopPropagation(), show(idx - 1)));
   box.querySelector(".lb-next")!.addEventListener("click", (e) => (e.stopPropagation(), show(idx + 1)));
   box.addEventListener("click", (e) => {
-    if (e.target === box) close();
+    if (e.target === box || e.target === box.querySelector(".lb-figure")) close();
   });
   document.addEventListener("keydown", (e) => {
     if (box.hidden) return;

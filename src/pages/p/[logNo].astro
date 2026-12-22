@@ -2,6 +2,7 @@
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { formatDate, getPhotoPosts, PAGE_SIZE } from "../../lib/photos";
 import type { PhotoPost } from "../../lib/photos";
+import Lightbox from "../../components/Lightbox.astro";
 
 export function getStaticPaths() {
   const posts = getPhotoPosts();
@@ -45,9 +46,9 @@ const cols = post.photos.length >= 6 ? 3 : post.photos.length >= 2 ? 2 : 1;
       </div>
     )}
 
-    <div class="masonry masonry-post" data-masonry data-max-cols={cols} data-lightbox>
+    <div class="masonry masonry-post" data-masonry data-max-cols={cols}>
       {post.photos.map((p, i) => (
-        <a class="shot" href={p.src} data-index={i}>
+        <a class="shot" href={p.src} data-lb-index={i}>
           <img src={p.src} width={p.width} height={p.height} alt={`${post.title} ${i + 1}`} loading={i < 4 ? "eager" : "lazy"} decoding="async" />
         </a>
       ))}
@@ -67,12 +68,5 @@ const cols = post.photos.length >= 6 ? 3 : post.photos.length >= 2 ? 2 : 1;
     </nav>
   </article>
 
-  <div class="lightbox" hidden aria-hidden="true" role="dialog" aria-label="사진 보기">
-    <button class="lb-close" type="button" aria-label="닫기">×</button>
-    <button class="lb-prev" type="button" aria-label="이전 사진">‹</button>
-    <img class="lb-img" alt="" />
-    <button class="lb-next" type="button" aria-label="다음 사진">›</button>
-    <div class="lb-count"></div>
-  </div>
-  <script src="../../scripts/lightbox.ts"></script>
+  <Lightbox items={post.photos.map((p, i) => ({ src: p.src, alt: `${post.title} ${i + 1}` }))} />
 </BaseLayout>
