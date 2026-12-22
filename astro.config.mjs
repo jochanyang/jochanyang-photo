@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-const DATA_DIR = path.resolve(process.env.PHOTO_DATA_DIR || "/home/djo/data/blog");
+const DATA_DIR = path.resolve(process.env.PHOTO_DATA_DIR || "blog-data");
 const MEDIA_DIR = path.join(DATA_DIR, "media", "images");
 const MIME = { ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png", ".gif": "image/gif", ".webp": "image/webp" };
 
@@ -12,9 +12,9 @@ function safeTarget(rel) {
   return target.startsWith(MEDIA_DIR + path.sep) ? target : null;
 }
 
-// 사진·글은 블로그 런타임 데이터(/home/djo/data/blog)를 같이 쓰고 따로 보관하지 않는다.
+// 사진·글은 블로그 런타임 데이터(PHOTO_DATA_DIR, 기본 ./blog-data)를 같이 쓰고 따로 보관하지 않는다.
 // - 개발 서버: /images/* 를 블로그 미디어 폴더에서 바로 응답
-// - 운영: nginx 가 /images/ 를 블로그 배포본(html/blog/images)으로 alias
+// - 운영: 웹 서버가 /images/ 를 블로그 배포본의 images/ 폴더로 연결(alias)
 function photoMedia() {
   return {
     name: "photo-media",

@@ -3,3 +3,4 @@ dist/
 .astro/
 .env
 .photo-images.txt
+/blog-data
