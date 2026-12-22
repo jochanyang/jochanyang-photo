@@ -33,13 +33,20 @@ if (box && dataEl) {
     img.alt = it.alt;
     title.textContent = it.title || "";
     date.textContent = it.date || "";
+    title.hidden = !it.title;
+    date.hidden = !it.date;
     link.hidden = !it.href;
     if (it.href) link.href = it.href;
-    caption.hidden = !it.title && !it.href;
+    caption.hidden = !it.title && !it.date && !it.href;
     count.textContent = `${idx + 1} / ${items.length}`;
     box.classList.toggle("single", items.length < 2);
-    preload(idx + 1);
-    preload(idx - 1);
+    if (items.length > 1) {
+      preload(idx + 1);
+      preload(idx - 1);
+    }
+  };
+  const step = (d: number) => {
+    if (items.length > 1) show(idx + d);
   };
   const open = (i: number) => {
     lastFocus = document.activeElement;
@@ -68,23 +75,34 @@ if (box && dataEl) {
     })
   );
   box.querySelector(".lb-close")!.addEventListener("click", close);
-  box.querySelector(".lb-prev")!.addEventListener("click", (e) => (e.stopPropagation(), show(idx - 1)));
-  box.querySelector(".lb-next")!.addEventListener("click", (e) => (e.stopPropagation(), show(idx + 1)));
+  box.querySelector(".lb-prev")!.addEventListener("click", (e) => (e.stopPropagation(), step(-1)));
+  box.querySelector(".lb-next")!.addEventListener("click", (e) => (e.stopPropagation(), step(1)));
   box.addEventListener("click", (e) => {
     if (e.target === box || e.target === box.querySelector(".lb-figure")) close();
   });
   document.addEventListener("keydown", (e) => {
     if (box.hidden) return;
     if (e.key === "Escape") close();
-    else if (e.key === "ArrowLeft") show(idx - 1);
-    else if (e.key === "ArrowRight") show(idx + 1);
+    else if (e.key === "ArrowLeft") step(-1);
+    else if (e.key === "ArrowRight") step(1);
+    else if (e.key === "Tab") {
+      // 포커스를 팝업 안 버튼·링크에만 머물게 한다 (aria-modal)
+      const f = Array.from(box.querySelectorAll<HTMLElement>("button, a[href]")).filter(
+        (el) => !el.hidden && el.offsetParent !== null
+      );
+      if (f.length === 0) return;
+      const i = f.indexOf(document.activeElement as HTMLElement);
+      const next = e.shiftKey ? (i <= 0 ? f.length - 1 : i - 1) : i === f.length - 1 ? 0 : i + 1;
+      e.preventDefault();
+      f[next].focus();
+    }
   });
   let x0: number | null = null;
   box.addEventListener("touchstart", (e) => (x0 = e.touches[0].clientX), { passive: true });
   box.addEventListener("touchend", (e) => {
     if (x0 === null) return;
     const dx = e.changedTouches[0].clientX - x0;
-    if (Math.abs(dx) > 50) show(idx + (dx < 0 ? 1 : -1));
+    if (Math.abs(dx) > 50) step(dx < 0 ? 1 : -1);
     x0 = null;
   });
 }
