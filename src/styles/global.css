@@ -20,8 +20,28 @@
   --radius: 4px;
   --font: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", "Malgun Gothic", "Segoe UI", sans-serif;
 }
+:root[data-theme="dark"] {
+  --bg: #161616;
+  --fg: #ececec;
+  --muted: #8f8f8f;
+  --line: #2a2a2a;
+  --soft: #222222;
+  --text: #c4c4c4;
+  --faint: #4a4a4a;
+  --header-bg: rgba(22, 22, 22, 0.88);
+  --on-fg: #161616;
+  --badge-bg: rgba(0, 0, 0, 0.6);
+  --lb-bg: #161616;
+  --lb-btn: #d0d0d0;
+  --lb-btn-hover: #ffffff;
+  --lb-btn-bg: rgba(255, 255, 255, 0.06);
+  --lb-btn-bg-hover: rgba(255, 255, 255, 0.14);
+  --shadow: rgba(0, 0, 0, 0.5);
+  color-scheme: dark;
+}
+/* JS가 꺼져 data-theme 가 없을 때는 시스템 설정을 따른다 */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme]) {
     --bg: #161616;
     --fg: #ececec;
     --muted: #8f8f8f;
@@ -73,6 +93,20 @@ img { display: block; max-width: 100%; height: auto; }
 .brand span { font-weight: 300; margin-left: 3px; color: var(--muted); }
 .nav a { font-size: 13px; color: var(--muted); letter-spacing: 0.04em; text-transform: uppercase; }
 .nav a:hover { color: var(--fg); }
+.nav { display: flex; align-items: center; gap: 14px; }
+.theme-toggle {
+  display: none; align-items: center; justify-content: center;
+  width: 34px; height: 34px; padding: 0; border: 1px solid var(--line); border-radius: 50%;
+  background: transparent; color: var(--muted); cursor: pointer;
+  transition: color .15s, border-color .15s, background-color .15s;
+}
+:root[data-theme] .theme-toggle { display: inline-flex; }
+.theme-toggle:hover { color: var(--fg); border-color: var(--muted); }
+.theme-toggle:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+.theme-toggle svg { width: 17px; height: 17px; }
+.theme-toggle .i-sun { display: none; }
+:root[data-theme="dark"] .theme-toggle .i-sun { display: block; }
+:root[data-theme="dark"] .theme-toggle .i-moon { display: none; }
 .site-footer { margin-top: 80px; padding: 32px 0 48px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; text-align: center; }
 .site-footer a { text-decoration: underline; text-underline-offset: 2px; }
 
@@ -195,7 +229,9 @@ a.pg:hover { border-color: var(--fg); color: var(--fg); }
 
 /* 다크: 어두운 배경에서 사진이 너무 튀지 않게 아주 살짝 낮춘다 (마우스 올리면 원래대로).
    같은 명시도의 기본 hover 규칙보다 뒤에 있어야 하므로 파일 끝에 둔다. */
+:root[data-theme="dark"] :is(.card-media img, .shot img) { opacity: 0.94; }
+:root[data-theme="dark"] :is(.card:hover .card-media img, .shot:hover img) { opacity: 1; }
 @media (prefers-color-scheme: dark) {
-  .card-media img, .shot img { opacity: 0.94; }
-  .card:hover .card-media img, .shot:hover img { opacity: 1; }
+  :root:not([data-theme]) :is(.card-media img, .shot img) { opacity: 0.94; }
+  :root:not([data-theme]) :is(.card:hover .card-media img, .shot:hover img) { opacity: 1; }
 }
