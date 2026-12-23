@@ -53,6 +53,27 @@ function categoryNos(): Set<string> {
   return nos;
 }
 
+/**
+ * 숨김 목록 (블로그 데이터 data/hidden.json, 관리 도구가 쓴다)
+ *   posts: 블로그·사진 사이트 모두에서 뺄 글, photoPosts: 사진 사이트에서만 뺄 글, photos: 뺄 사진 "<logNo>/<파일>"
+ */
+interface Hidden {
+  posts: Set<string>;
+  photoPosts: Set<string>;
+  photos: Set<string>;
+}
+
+function readHidden(): Hidden {
+  const empty = { posts: new Set<string>(), photoPosts: new Set<string>(), photos: new Set<string>() };
+  try {
+    const raw = JSON.parse(fs.readFileSync(path.join(DATA_DIR, "data", "hidden.json"), "utf-8"));
+    const set = (v: unknown) => new Set<string>(Array.isArray(v) ? v.map(String) : []);
+    return { posts: set(raw?.posts), photoPosts: set(raw?.photoPosts), photos: set(raw?.photos) };
+  } catch {
+    return empty;
+  }
+}
+
 function parse(file: string): { data: Record<string, any>; body: string } | null {
   const raw = fs.readFileSync(file, "utf-8");
   const m = raw.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/);
@@ -92,7 +113,7 @@ function extractTexts(body: string): string[] {
   return out.slice(0, 40);
 }
 
-function extractPhotos(logNo: string, body: string): Photo[] {
+function extractPhotos(logNo: string, body: string, hiddenPhotos: Set<string> = new Set()): Photo[] {
   const files: string[] = [];
   const re = new RegExp(`/images/(${logNo}/[^"'\\s)?#]+)`, "g");
   for (const m of body.matchAll(re)) {
@@ -110,6 +131,7 @@ function extractPhotos(logNo: string, body: string): Photo[] {
   }
   const photos: Photo[] = [];
   for (const file of files) {
+    if (hiddenPhotos.has(file)) continue;
     const abs = path.resolve(MEDIA_DIR, file);
     if (!abs.startsWith(MEDIA_DIR + path.sep) || !fs.existsSync(abs)) continue;
     try {
@@ -128,6 +150,7 @@ let cache: PhotoPost[] | null = null;
 export function getPhotoPosts(): PhotoPost[] {
   if (cache) return cache;
   const nos = categoryNos();
+  const hidden = readHidden();
   const posts: PhotoPost[] = [];
   if (!fs.existsSync(POSTS_DIR)) {
     throw new Error(`글 폴더가 없습니다: ${POSTS_DIR} (PHOTO_DATA_DIR 확인)`);
@@ -141,7 +164,8 @@ export function getPhotoPosts(): PhotoPost[] {
     if (!(nos.has(catNo) || CATEGORY_NAMES.includes(String(data.categoryName ?? "")))) continue;
     const logNo = String(data.logNo ?? name.replace(/\.md$/, ""));
     if (!/^[A-Za-z0-9_-]+$/.test(logNo)) continue;
-    const photos = extractPhotos(logNo, body);
+    if (hidden.posts.has(logNo) || hidden.photoPosts.has(logNo)) continue;
+    const photos = extractPhotos(logNo, body, hidden.photos);
     if (photos.length === 0) continue;
     posts.push({
       logNo,
