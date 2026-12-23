@@ -23,10 +23,23 @@ interface Props {
 }
 const { post, newer, older } = Astro.props;
 const back = "/";
-const description = post.texts.join(" ").slice(0, 150) || post.title;
+// 검색 결과 설명: 네이버 화면 머리글(카테고리·JOCHANYANG·작성 시각·이웃추가)과
+// 사진 서명(카메라·주소·저작권 문구)은 빼고, 남은 글이 짧으면 제목·날짜·사진 수로 채운다
+const isNoise = (t: string) =>
+  t === post.title ||
+  /^(사진|JOCHANYANG|이웃추가|\.)$/i.test(t) ||
+  /^\d{4}\.\s?\d{1,2}\.\s?\d{1,2}\.?(\s+\d{1,2}:\d{2})?$/.test(t) ||
+  /^(https?:\/\/)?(www\.)?jochanyang\.com\/?$/i.test(t) ||
+  /^(■|-\s)/.test(t) ||
+  /photo by|무단|minolta|dimage|canon|nikon|sony|f\/\d/i.test(t);
+const bodyText = post.texts.filter((t) => !isNoise(t.trim())).join(" ").replace(/\s+/g, " ").trim();
+const description =
+  bodyText.length >= 40
+    ? bodyText.slice(0, 150)
+    : `${post.title} — 조찬양의 사진 기록 (${[formatDate(post.date), `사진 ${post.photos.length}장`].filter(Boolean).join(", ")})${bodyText ? ` ${bodyText}` : ""}`.slice(0, 150);
 const cols = post.photos.length >= 6 ? 3 : post.photos.length >= 2 ? 2 : 1;
 ---
-<BaseLayout title={post.title} description={description} image={post.photos[0].src}>
+<BaseLayout title={post.title} description={description} image={post.photos[0].src} type="article" publishedTime={post.date || undefined}>
   <article class="post">
     <a class="back" href={back}>← 목록</a>
     <header class="post-head">
