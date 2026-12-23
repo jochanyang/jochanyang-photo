@@ -15,7 +15,7 @@ export const GET: APIRoute = ({ site }) => {
     ...posts.map((p) => {
       const lm = day(p.date);
       const imgs = p.photos
-        .map((ph) => `<image:image><image:loc>${esc(base + ph.src)}</image:loc><image:title>${esc(p.title)}</image:title></image:image>`)
+        .map((ph) => `<image:image><image:loc>${esc(new URL(ph.src, base + "/").toString())}</image:loc><image:title>${esc(p.title)}</image:title></image:image>`)
         .join("");
       return `  <url><loc>${base}/p/${p.logNo}/</loc>${lm ? `<lastmod>${lm}</lastmod>` : ""}${imgs}</url>`;
     }),
