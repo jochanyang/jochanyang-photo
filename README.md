@@ -1,6 +1,6 @@
 # 조찬양 사진 (photo.jochanyang.com)
 
-블로그([blog.jochanyang.com](https://blog.jochanyang.com))의 **'사진' 카테고리** 글만 모아 매슨리(Masonry) 그리드와 페이지 나눔으로 보여주는 정적 사이트입니다. (Astro 5)
+블로그([blog.jochanyang.com](https://blog.jochanyang.com))의 **'사진'·'인스타그램' 카테고리** 글만 모아 매슨리(Masonry) 그리드와 페이지 나눔으로 보여주는 정적 사이트입니다. (Astro 5)
 
 ## 데이터는 블로그와 같이 쓴다 (별도 수집·보관 없음)
 
@@ -13,7 +13,7 @@
 | 이름 | 설명 |
 |---|---|
 | `PHOTO_DATA_DIR` | 블로그 런타임 데이터 폴더. 기본 `./blog-data` (심볼릭 링크로 연결해 두면 편함, `.gitignore` 제외) |
-| `PHOTO_CATEGORY_NAME` | 모을 카테고리 이름. 기본 `사진` (하위 카테고리 포함) |
+| `PHOTO_CATEGORY_NAME` | 모을 카테고리 이름(쉼표로 여러 개). 기본 `사진,인스타그램` (하위 카테고리 포함) |
 | `PHOTO_DEPLOY_DIR` | 배포할 웹 루트 폴더 (`deploy.sh` 필수) |
 | `BLOG_IMAGES_DIR` | 블로그 배포본의 `images/` 폴더 (`deploy.sh` 필수) |
 
