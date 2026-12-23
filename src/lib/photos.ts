@@ -1,4 +1,4 @@
-// 블로그 런타임 데이터(PHOTO_DATA_DIR, 기본 ./blog-data)에서 '사진' 카테고리 글만 읽어 사진 목록을 만든다.
+// 블로그 런타임 데이터(PHOTO_DATA_DIR, 기본 ./blog-data)에서 '사진'·'인스타그램' 카테고리 글만 읽어 사진 목록을 만든다.
 import fs from "node:fs";
 import path from "node:path";
 import yaml from "js-yaml";
@@ -7,7 +7,11 @@ import { imageSize } from "image-size";
 export const DATA_DIR = path.resolve(process.env.PHOTO_DATA_DIR || "blog-data");
 export const POSTS_DIR = path.join(DATA_DIR, "posts");
 export const MEDIA_DIR = path.join(DATA_DIR, "media", "images");
-export const CATEGORY_NAME = process.env.PHOTO_CATEGORY_NAME || "사진";
+// 쉼표로 여러 개. '인스타그램'은 블로그의 인스타그램 동기화(sync-instagram.mjs)가 만드는 카테고리다.
+export const CATEGORY_NAMES = (process.env.PHOTO_CATEGORY_NAME || "사진,인스타그램")
+  .split(",")
+  .map((s) => s.trim())
+  .filter(Boolean);
 // 이모티콘·아이콘 같은 작은 이미지는 사진에서 뺀다
 const MIN_SIDE = 200;
 
@@ -39,7 +43,7 @@ function categoryNos(): Set<string> {
   const nos = new Set<string>();
   try {
     const cats: Category[] = JSON.parse(fs.readFileSync(path.join(DATA_DIR, "categories.json"), "utf-8"));
-    const root = cats.filter((c) => c.categoryName === CATEGORY_NAME).map((c) => c.categoryNo);
+    const root = cats.filter((c) => CATEGORY_NAMES.includes(c.categoryName)).map((c) => c.categoryNo);
     root.forEach((n) => nos.add(n));
     // 하위 카테고리도 포함
     cats.filter((c) => root.includes(c.parentCategoryNo)).forEach((c) => nos.add(c.categoryNo));
@@ -134,7 +138,7 @@ export function getPhotoPosts(): PhotoPost[] {
     if (!parsed) continue;
     const { data, body } = parsed;
     const catNo = String(data.categoryNo ?? "");
-    if (!(nos.has(catNo) || data.categoryName === CATEGORY_NAME)) continue;
+    if (!(nos.has(catNo) || CATEGORY_NAMES.includes(String(data.categoryName ?? "")))) continue;
     const logNo = String(data.logNo ?? name.replace(/\.md$/, ""));
     if (!/^[A-Za-z0-9_-]+$/.test(logNo)) continue;
     const photos = extractPhotos(logNo, body);
