@@ -12,6 +12,8 @@ export const GET: APIRoute = ({ site }) => {
   const latest = posts.map((p) => day(p.date)).filter(Boolean).sort().pop();
   const entries = [
     `  <url><loc>${base}/</loc>${latest ? `<lastmod>${latest}</lastmod>` : ""}</url>`,
+    `  <url><loc>${base}/archive/</loc>${latest ? `<lastmod>${latest}</lastmod>` : ""}</url>`,
+    `  <url><loc>${base}/tags/</loc></url>`,
     ...posts.map((p) => {
       const lm = day(p.date);
       const imgs = p.photos

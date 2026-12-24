@@ -1,0 +1,29 @@
+---
+// 태그: 블로그 /tags/ 와 같은 구성 (글 많은 순 태그 목록)
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { buildTagBuckets, getPhotoPosts } from "../../lib/photos";
+
+const buckets = buildTagBuckets(getPhotoPosts());
+---
+<BaseLayout title="태그" description="개발자 조찬양의 사진 기록 태그 모음" activeNav="tags">
+  <div class="page-narrow">
+    <section class="intro intro-sm">
+      <p class="eyebrow">Tags</p>
+      <h1>태그</h1>
+      <p>총 {buckets.length.toLocaleString()}개의 태그</p>
+    </section>
+
+    {buckets.length === 0 ? (
+      <p class="empty">등록된 태그가 없습니다.</p>
+    ) : (
+      <div class="chips">
+        {buckets.map((b) => (
+          <a class="chip tag-chip" href={`/tags/${b.slug}/`}>
+            <span>#{b.tag}</span>
+            <small>{b.posts.length}</small>
+          </a>
+        ))}
+      </div>
+    )}
+  </div>
+</BaseLayout>

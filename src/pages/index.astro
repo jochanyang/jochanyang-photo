@@ -5,7 +5,7 @@ import { getPhotoPosts } from "../lib/photos";
 
 const first = getPhotoPosts()[0]?.photos[0]?.src;
 ---
-<BaseLayout image={first}>
+<BaseLayout image={first} activeNav="photos">
   <section class="intro">
     <p class="eyebrow">Photographs</p>
     <h1>사진 기록</h1>

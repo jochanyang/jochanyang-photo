@@ -1,0 +1,50 @@
+---
+// 아카이브: 블로그 /archive/ 와 같은 구성 (연도 바로가기 + 연도별 글 목록)
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { formatDate, getPhotoPosts, getYear, type PhotoPost } from "../../lib/photos";
+
+const posts = getPhotoPosts();
+const byYear = new Map<string, PhotoPost[]>();
+for (const p of posts) {
+  const y = getYear(p.date);
+  if (!byYear.has(y)) byYear.set(y, []);
+  byYear.get(y)!.push(p);
+}
+const years = Array.from(byYear.keys()).sort((a, b) => b.localeCompare(a));
+const photoCount = posts.reduce((n, p) => n + p.photos.length, 0);
+---
+<BaseLayout title="아카이브" description="개발자 조찬양의 사진 기록을 연도별로 모아 봅니다." activeNav="archive">
+  <div class="page-narrow">
+    <section class="intro intro-sm">
+      <p class="eyebrow">Archive</p>
+      <h1>아카이브</h1>
+      <p>총 {posts.length.toLocaleString()}개의 글 · 사진 {photoCount.toLocaleString()}장 ({years[years.length - 1] || ""} – {years[0] || ""})</p>
+    </section>
+
+    <div class="chips year-jump">
+      {years.map((y) => (
+        <a class="chip mono" href={`#year-${y}`}>{y} ({byYear.get(y)!.length})</a>
+      ))}
+    </div>
+
+    {years.map((y) => {
+      const items = byYear.get(y)!;
+      return (
+        <section id={`year-${y}`} class="archive-year">
+          <h2><span>{y}</span><small>{items.length}개</small></h2>
+          <ul class="archive-list">
+            {items.map((p) => (
+              <li>
+                <a href={`/p/${p.logNo}/`}>
+                  <time datetime={p.date}>{formatDate(p.date)}</time>
+                  <span class="archive-title">{p.title}</span>
+                  <span class="archive-meta">사진 {p.photos.length}장</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      );
+    })}
+  </div>
+</BaseLayout>
