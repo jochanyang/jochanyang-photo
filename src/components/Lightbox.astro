@@ -4,6 +4,7 @@ export interface LbItem {
   src: string;
   alt: string;
   title?: string;
+  text?: string;
   date?: string;
   href?: string;
 }
@@ -24,6 +25,7 @@ const { items, count = true } = Astro.props;
       <span class="lb-title"></span>
       <time class="lb-date"></time>
       <a class="lb-link" href="#">글 보기 →</a>
+      <p class="lb-text"></p>
     </figcaption>
   </figure>
   <button class="lb-next" type="button" aria-label="다음 사진">›</button>

@@ -183,6 +183,24 @@ export function getPhotoPosts(): PhotoPost[] {
   return posts;
 }
 
+/**
+ * 팝업 제목 밑에 보여줄 본문: 인스타그램(ig-)·페이스북(fb-)에서 온 글만.
+ * 제목은 본문 첫 문장에서 만들어지므로 제목과 같은 글자는 빼고, 그 줄의 해시태그는 남긴다.
+ */
+export function popupText(post: PhotoPost): string {
+  if (!/^(ig|fb)-/.test(post.logNo)) return "";
+  const TAG = /#[\p{L}\p{N}_]+/gu;
+  let titleSeen = false;
+  return post.texts
+    .map((line) => {
+      if (titleSeen || line.replace(TAG, "").replace(/\s+/g, " ").trim() !== post.title) return line;
+      titleSeen = true;
+      return (line.match(TAG) ?? []).join(" ");
+    })
+    .filter(Boolean)
+    .join("\n");
+}
+
 export function formatDate(iso: string): string {
   const m = iso.match(/^(\d{4})-(\d{2})-(\d{2})/);
   return m ? `${m[1]}.${m[2]}.${m[3]}` : iso;
