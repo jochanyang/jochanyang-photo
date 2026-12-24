@@ -36,10 +36,19 @@ if (box && dataEl) {
   // 제목 한 줄(약 24px)을 넘는 캡션 높이만큼 사진을 줄여 화면 안에 함께 들어오게 한다 (CSS --lb-text-h)
   const fit = () => box.style.setProperty("--lb-text-h", `${Math.max(0, caption.offsetHeight - 24)}px`);
 
+  // 방문 통계: 사진 보기는 게시글 기준으로 센다 (같은 글의 사진을 여러 장 넘겨도 한 화면에 1건, t.js 가 중복 제거)
+  //  - 글 id 는 사진 주소 /images/<글 id>/<파일> 에서 읽는다
+  const track = (it: LbItem) => {
+    const m = /^\/images\/([A-Za-z0-9_-]{1,64})\//.exec(it.src);
+    const jca = (window as unknown as { jca?: (t: string, p: object) => void }).jca;
+    if (m && typeof jca === "function") jca("photo", { post: m[1], title: it.title || box.dataset.postTitle || "" });
+  };
+
   const show = (i: number) => {
     const items = list();
     idx = (i + items.length) % items.length;
     const it = items[idx];
+    track(it);
     img.src = it.src;
     img.alt = it.alt;
     title.textContent = it.title || "";

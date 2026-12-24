@@ -82,5 +82,5 @@ const cols = post.photos.length >= 6 ? 3 : post.photos.length >= 2 ? 2 : 1;
     </nav>
   </article>
 
-  <Lightbox items={post.photos.map((p, i) => ({ src: p.src, alt: `${post.title} ${i + 1}`, date: formatDate(post.date) || undefined }))} />
+  <Lightbox items={post.photos.map((p, i) => ({ src: p.src, alt: `${post.title} ${i + 1}`, date: formatDate(post.date) || undefined }))} postTitle={post.title} />
 </BaseLayout>
