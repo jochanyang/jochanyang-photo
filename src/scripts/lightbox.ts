@@ -106,9 +106,22 @@ if (box && dataEl) {
     if (!t || t.closest(".lb-caption, button")) return 0;
     return e.clientX < window.innerWidth / 2 ? -1 : 1;
   };
+  // 빠른 연속 클릭(더블·트리플 클릭)이 글자·사진 선택이 되지 않게, 사진을 끌어 옮기지 않게 한다 (캡션 제외)
+  img.draggable = false;
+  // 누른 채 끌었다 놓으면(사진 드래그 시도) 넘기기 클릭으로 치지 않는다
+  let down: { x: number; y: number } | null = null;
+  box.addEventListener("mousedown", (e) => {
+    down = { x: e.clientX, y: e.clientY };
+    if (e.detail > 1 && sideOf(e)) e.preventDefault();
+  });
+  box.addEventListener("dragstart", (e) => {
+    if (!(e.target as Element | null)?.closest?.(".lb-caption")) e.preventDefault();
+  });
   let swipedAt = 0;
   box.addEventListener("click", (e) => {
     if (Date.now() - swipedAt < 400) return; // 스와이프 직후 클릭 무시
+    if (down && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 10) return; // 끌기
+    down = null;
     const s = sideOf(e);
     if (!s) return;
     if (list().length < 2) close();
