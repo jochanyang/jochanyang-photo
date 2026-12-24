@@ -18,7 +18,9 @@ interface Props {
   /** 구조화 데이터용 글 사진 주소 목록 */
   images?: string[];
   /** 상단 메뉴에서 현재 위치 표시 */
-  activeNav?: "photos" | "archive" | "tags";
+  activeNav?: "photos" | "archive" | "tags" | "search";
+  /** 검색엔진에 올리지 않을 페이지 (검색 화면) */
+  noindex?: boolean;
 }
 // 사이트 이름은 블로그("개발자 조찬양 💻 | 블로그")와 같은 형식
 // 글 제목과 사이트 이름 사이는 " — " (사이트 이름 안의 " | " 와 구분되게)
@@ -32,6 +34,7 @@ const {
   tags = [],
   images = [],
   activeNav,
+  noindex = false,
 } = Astro.props;
 // 상단 메뉴: 블로그와 같은 구성 (사진 · 아카이브 · 태그 · Home)
 const navItems = [
@@ -91,6 +94,7 @@ const jsonLd =
     <meta name="description" content={description} />
     <meta name="author" content="조찬양" />
     <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex, follow" />}
     <meta property="og:site_name" content={SITE_TITLE} />
     <meta property="og:type" content={type} />
     <meta property="og:title" content={pageTitle} />
@@ -127,6 +131,10 @@ const jsonLd =
             ))}
             <a class="nav-link" href="https://www.jochanyang.com/" target="_blank" rel="noopener noreferrer">Home ↗</a>
           </nav>
+          <!-- 검색: 테마 전환 버튼 바로 왼쪽 (블로그와 같은 모양) -->
+          <a href="/search/" class="search-btn" aria-label="검색" title="검색" aria-current={activeNav === "search" ? "page" : undefined}>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m21 21-4.35-4.35" /></svg>
+          </a>
           <ThemeSwitch />
         </div>
       </div>

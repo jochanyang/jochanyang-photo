@@ -124,6 +124,30 @@ img { display: block; max-width: 100%; height: auto; }
 .theme-switch button[aria-pressed="true"] { color: var(--foreground); background: rgb(var(--ink) / 0.08); }
 .theme-switch button:focus-visible { outline: 2px solid var(--ring); outline-offset: 1px; }
 .theme-switch svg { width: 14px; height: 14px; }
+/* 검색 버튼: 테마 전환 버튼과 같은 높이·테두리의 둥근 버튼 (블로그와 같음) */
+.search-btn {
+  display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center;
+  width: 36px; height: 36px; border-radius: 999px;
+  border: 1px solid var(--border); background: var(--page-card-top); box-shadow: var(--page-card-shadow);
+  color: var(--subtle); transition: color .2s, background .2s;
+}
+.search-btn:hover, .search-btn[aria-current="page"] { color: var(--foreground); background: rgb(var(--ink) / 0.08); }
+.search-btn:focus-visible { outline: 2px solid var(--ring); outline-offset: 1px; }
+.search-btn svg { width: 16px; height: 16px; }
+/* 검색 화면 (Pagefind UI) */
+:root {
+  --pagefind-ui-scale: 0.95;
+  --pagefind-ui-primary: var(--ring);
+  --pagefind-ui-text: var(--foreground);
+  --pagefind-ui-background: var(--background);
+  --pagefind-ui-border: var(--border);
+  --pagefind-ui-tag: var(--soft);
+  --pagefind-ui-border-width: 1px;
+  --pagefind-ui-border-radius: 12px;
+  --pagefind-ui-image-border-radius: 10px;
+  --pagefind-ui-font: inherit;
+}
+.search-box { padding: 20px; border: 1px solid var(--line); border-radius: var(--radius); background: linear-gradient(var(--page-card-top), var(--page-card-bottom)); box-shadow: var(--page-card-shadow); }
 
 /* header / footer (www 와 같은 모양) */
 .site-header {
