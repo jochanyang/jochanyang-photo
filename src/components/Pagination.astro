@@ -1,0 +1,32 @@
+---
+// 블로그 Pagination 과 같은 모양 (이전 · 번호 · 다음). /tags/<slug>/ , /tags/<slug>/2/ …
+interface Props {
+  currentPage: number;
+  totalPages: number;
+  baseUrl: string;
+}
+const { currentPage, totalPages, baseUrl } = Astro.props;
+const base = baseUrl.replace(/\/+$/, "");
+const href = (p: number) => (p <= 1 ? `${base}/` : `${base}/${p}/`);
+const pages: (number | "...")[] = [];
+if (totalPages <= 7) {
+  for (let i = 1; i <= totalPages; i++) pages.push(i);
+} else {
+  pages.push(1);
+  if (currentPage > 3) pages.push("...");
+  for (let i = Math.max(2, currentPage - 1); i <= Math.min(totalPages - 1, currentPage + 1); i++) pages.push(i);
+  if (currentPage < totalPages - 2) pages.push("...");
+  pages.push(totalPages);
+}
+---
+{totalPages > 1 && (
+  <nav class="pager" aria-label="페이지네이션">
+    {currentPage > 1 && <a class="pager-btn" href={href(currentPage - 1)} rel="prev">이전</a>}
+    {pages.map((p) =>
+      p === "..." ? <span class="pager-gap">…</span> : (
+        <a class="pager-num" href={href(p)} aria-current={p === currentPage ? "page" : undefined}>{p}</a>
+      )
+    )}
+    {currentPage < totalPages && <a class="pager-btn" href={href(currentPage + 1)} rel="next">다음</a>}
+  </nav>
+)}

@@ -1,0 +1,74 @@
+---
+// 태그별 글 목록: 블로그 /tags/<slug>/ 와 같은 구성 (섬네일 목록 + 페이지 번호, 20개씩)
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import Pagination from "../../../components/Pagination.astro";
+import { buildTagBuckets, formatDate, getPhotoPosts, PAGE_SIZE, type PhotoPost } from "../../../lib/photos";
+
+export function getStaticPaths() {
+  const paths = [];
+  for (const b of buildTagBuckets(getPhotoPosts())) {
+    const totalPages = Math.max(1, Math.ceil(b.posts.length / PAGE_SIZE));
+    for (let p = 1; p <= totalPages; p++) {
+      paths.push({
+        params: { slug: b.slug, page: p === 1 ? undefined : String(p) },
+        props: {
+          tag: b.tag,
+          slug: b.slug,
+          posts: b.posts.slice((p - 1) * PAGE_SIZE, p * PAGE_SIZE),
+          currentPage: p,
+          totalPages,
+          totalCount: b.posts.length,
+        },
+      });
+    }
+  }
+  return paths;
+}
+
+interface Props {
+  tag: string;
+  slug: string;
+  posts: PhotoPost[];
+  currentPage: number;
+  totalPages: number;
+  totalCount: number;
+}
+const { tag, slug, posts, currentPage, totalPages, totalCount } = Astro.props;
+const excerpt = (p: PhotoPost) => p.texts.join(" ").replace(/\s+/g, " ").trim().slice(0, 160);
+---
+<BaseLayout title={`#${tag}`} description={`#${tag} 태그가 붙은 사진 기록 ${totalCount}개`} activeNav="tags">
+  <div class="page-narrow">
+    <section class="intro intro-sm">
+      <p class="crumb"><a href="/tags/">태그</a></p>
+      <p class="eyebrow">Tag</p>
+      <h1>#{tag}</h1>
+      <p>
+        총 {totalCount.toLocaleString()}개의 글
+        {currentPage > 1 && <> · {currentPage} / {totalPages} 페이지 · <a href={`/tags/${slug}/`}>처음부터 보기</a></>}
+      </p>
+    </section>
+
+    <div class="post-list">
+      {posts.map((p) => (
+        <article>
+          <a href={`/p/${p.logNo}/`} class="post-row">
+            <div class="post-row-body">
+              <p class="post-row-meta">
+                <span class="badge">사진 {p.photos.length}장</span>
+                <time datetime={p.date}>{formatDate(p.date)}</time>
+              </p>
+              <h2>{p.title}</h2>
+              {excerpt(p) && <p class="post-row-excerpt">{excerpt(p)}</p>}
+              {p.tags.length > 0 && <p class="post-row-tags">{p.tags.slice(0, 5).map((t) => <span>#{t}</span>)}</p>}
+            </div>
+            <div class="post-row-thumb">
+              <img src={p.photos[0].src} alt="" loading="lazy" decoding="async" />
+            </div>
+          </a>
+        </article>
+      ))}
+    </div>
+
+    <Pagination currentPage={currentPage} totalPages={totalPages} baseUrl={`/tags/${slug}`} />
+  </div>
+</BaseLayout>

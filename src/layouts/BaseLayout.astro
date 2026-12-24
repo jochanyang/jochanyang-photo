@@ -17,6 +17,8 @@ interface Props {
   tags?: string[];
   /** 구조화 데이터용 글 사진 주소 목록 */
   images?: string[];
+  /** 상단 메뉴에서 현재 위치 표시 */
+  activeNav?: "photos" | "archive" | "tags";
 }
 // 사이트 이름은 블로그("개발자 조찬양 💻 | 블로그")와 같은 형식
 // 글 제목과 사이트 이름 사이는 " — " (사이트 이름 안의 " | " 와 구분되게)
@@ -29,7 +31,14 @@ const {
   publishedTime,
   tags = [],
   images = [],
+  activeNav,
 } = Astro.props;
+// 상단 메뉴: 블로그와 같은 구성 (사진 · 아카이브 · 태그 · Home)
+const navItems = [
+  { key: "photos", label: "사진", href: "/" },
+  { key: "archive", label: "아카이브", href: "/archive/" },
+  { key: "tags", label: "태그", href: "/tags/" },
+] as const;
 const photoCount = getPhotoPosts().reduce((n, p) => n + p.photos.length, 0);
 const pageTitle = title && title !== SITE_TITLE ? `${title} — ${SITE_TITLE}` : SITE_TITLE;
 const siteBase = Astro.site || new URL("https://photo.jochanyang.com");
@@ -111,11 +120,23 @@ const jsonLd =
           <span class="brand-name">조찬양</span>
           <span class="brand-tag">Photo</span>
         </a>
-        <nav class="nav">
-          <a href="https://www.jochanyang.com/" target="_blank" rel="noopener noreferrer">Home ↗</a>
+        <div class="nav">
+          <nav class="nav-links" aria-label="주요 메뉴">
+            {navItems.map((item) => (
+              <a class="nav-link" href={item.href} aria-current={activeNav === item.key ? "page" : undefined}>{item.label}</a>
+            ))}
+            <a class="nav-link" href="https://www.jochanyang.com/" target="_blank" rel="noopener noreferrer">Home ↗</a>
+          </nav>
           <ThemeSwitch />
-        </nav>
+        </div>
       </div>
+      <!-- 모바일: 블로그처럼 헤더 아래 한 줄 메뉴 -->
+      <nav class="wrap subnav" aria-label="주요 메뉴">
+        {navItems.map((item) => (
+          <a class="nav-link" href={item.href} aria-current={activeNav === item.key ? "page" : undefined}>{item.label}</a>
+        ))}
+        <a class="nav-link" href="https://www.jochanyang.com/" target="_blank" rel="noopener noreferrer">Home ↗</a>
+      </nav>
     </header>
     <main class="wrap">
       <slot />

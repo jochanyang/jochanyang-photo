@@ -1,4 +1,5 @@
 // 블로그 런타임 데이터(PHOTO_DATA_DIR, 기본 ./blog-data)에서 '사진'·'인스타그램' 카테고리 글만 읽어 사진 목록을 만든다.
+import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import yaml from "js-yaml";
@@ -212,7 +213,7 @@ export function getPhotoPosts(): PhotoPost[] {
       title: hidden.titles.get(logNo)?.trim() || sourceTitle || "(제목 없음)",
       sourceTitle,
       date: String(data.date ?? ""),
-      tags: Array.isArray(data.tags) ? data.tags.map(String) : [],
+      tags: Array.isArray(data.tags) ? data.tags.map((t: unknown) => String(t).trim()).filter(Boolean) : [],
       texts: extractTexts(body),
       naverUrl: data.naverUrl ? String(data.naverUrl) : null,
       blogUrl: `https://blog.jochanyang.com/posts/${logNo}/`,
@@ -257,3 +258,50 @@ export function formatDate(iso: string): string {
   const m = iso.match(/^(\d{4})-(\d{2})-(\d{2})/);
   return m ? `${m[1]}.${m[2]}.${m[3]}` : iso;
 }
+
+/** 연도 (날짜가 없으면 "기타") — 블로그 getYear 와 같다 */
+export function getYear(iso: string): string {
+  const m = iso.match(/^(\d{4})/);
+  return m ? m[1] : "기타";
+}
+
+/** 태그 주소: 블로그(tagToSlug)와 같은 규칙이라 같은 태그는 두 사이트에서 같은 주소 조각을 쓴다 */
+export function tagToSlug(tag: string): string {
+  const normalized = tag.trim().toLowerCase();
+  const safe = normalized
+    .replace(/[\s/\\?%*:|"<>#&+=.~]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 60);
+  const hash = crypto.createHash("sha1").update(normalized).digest("hex").slice(0, 8);
+  return safe ? `${safe}-${hash}` : `tag-${hash}`;
+}
+
+export interface TagBucket {
+  tag: string;
+  slug: string;
+  posts: PhotoPost[];
+}
+
+/** 태그별 글 목록 (글 많은 순 → 이름 순) — 블로그 buildTagBuckets 와 같다 */
+export function buildTagBuckets(posts: PhotoPost[]): TagBucket[] {
+  const map = new Map<string, TagBucket>();
+  for (const p of posts) {
+    for (const raw of p.tags) {
+      const tag = raw.trim();
+      if (!tag) continue;
+      const slug = tagToSlug(tag);
+      let bucket = map.get(slug);
+      if (!bucket) {
+        bucket = { tag, slug, posts: [] };
+        map.set(slug, bucket);
+      }
+      if (!bucket.posts.includes(p)) bucket.posts.push(p);
+    }
+  }
+  return Array.from(map.values()).sort((a, b) => {
+    if (b.posts.length !== a.posts.length) return b.posts.length - a.posts.length;
+    return a.tag.localeCompare(b.tag, "ko");
+  });
+}
+
+export const PAGE_SIZE = 20;
