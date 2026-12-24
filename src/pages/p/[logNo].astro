@@ -27,6 +27,7 @@ const back = "/";
 // 사진 서명(카메라·주소·저작권 문구)은 빼고, 남은 글이 짧으면 제목·날짜·사진 수로 채운다
 const isNoise = (t: string) =>
   t === post.title ||
+  t === post.sourceTitle ||
   /^(사진|JOCHANYANG|이웃추가|\.)$/i.test(t) ||
   /^\d{4}\.\s?\d{1,2}\.\s?\d{1,2}\.?(\s+\d{1,2}:\d{2})?$/.test(t) ||
   /^(https?:\/\/)?(www\.)?jochanyang\.com\/?$/i.test(t) ||

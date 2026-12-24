@@ -25,6 +25,8 @@ export interface Photo {
 export interface PhotoPost {
   logNo: string;
   title: string;
+  /** 글 파일의 제목 (관리 콘솔에서 제목을 바꿨으면 title 과 다르다) */
+  sourceTitle: string;
   date: string;
   tags: string[];
   texts: string[];
@@ -60,21 +62,44 @@ function categoryNos(): { nos: Set<string>; all: Set<string> } {
  * 숨김 목록 (블로그 데이터 data/hidden.json, 관리 도구가 쓴다)
  *   posts: 블로그·사진 사이트 모두에서 뺄 글, photoPosts: 사진 사이트에서만 뺄 글, photos: 뺄 사진 "<logNo>/<파일>"
  *   categories: 글별로 지정한 카테고리 "<logNo>=<categoryNo>" (글 파일의 카테고리보다 우선)
+ *   titles: 글별로 바꾼 제목 "<logNo>=<제목>" (글 파일의 제목보다 우선, 제목에 = 가 있을 수 있어 첫 = 에서만 나눈다)
  */
 interface Hidden {
   posts: Set<string>;
   photoPosts: Set<string>;
   photos: Set<string>;
   categories: Map<string, string>;
+  titles: Map<string, string>;
+}
+
+/** "<키>=<값>" 목록 → Map. 값에 = 가 있어도 첫 = 에서만 나눈다 */
+function pairs(items: Set<string>): Map<string, string> {
+  const out = new Map<string, string>();
+  for (const s of items) {
+    const i = s.indexOf("=");
+    if (i > 0) out.set(s.slice(0, i), s.slice(i + 1));
+  }
+  return out;
 }
 
 function readHidden(): Hidden {
-  const empty = { posts: new Set<string>(), photoPosts: new Set<string>(), photos: new Set<string>(), categories: new Map<string, string>() };
+  const empty = {
+    posts: new Set<string>(),
+    photoPosts: new Set<string>(),
+    photos: new Set<string>(),
+    categories: new Map<string, string>(),
+    titles: new Map<string, string>(),
+  };
   try {
     const raw = JSON.parse(fs.readFileSync(path.join(DATA_DIR, "data", "hidden.json"), "utf-8"));
     const set = (v: unknown) => new Set<string>(Array.isArray(v) ? v.map(String) : []);
-    const categories = new Map([...set(raw?.categories)].filter((s) => s.includes("=")).map((s) => s.split("=", 2) as [string, string]));
-    return { posts: set(raw?.posts), photoPosts: set(raw?.photoPosts), photos: set(raw?.photos), categories };
+    return {
+      posts: set(raw?.posts),
+      photoPosts: set(raw?.photoPosts),
+      photos: set(raw?.photos),
+      categories: pairs(set(raw?.categories)),
+      titles: pairs(set(raw?.titles)),
+    };
   } catch {
     return empty;
   }
@@ -176,9 +201,11 @@ export function getPhotoPosts(): PhotoPost[] {
     if (hidden.posts.has(logNo) || hidden.photoPosts.has(logNo)) continue;
     const photos = extractPhotos(logNo, body, hidden.photos);
     if (photos.length === 0) continue;
+    const sourceTitle = String(data.title ?? "").trim();
     posts.push({
       logNo,
-      title: String(data.title ?? "").trim() || "(제목 없음)",
+      title: hidden.titles.get(logNo)?.trim() || sourceTitle || "(제목 없음)",
+      sourceTitle,
       date: String(data.date ?? ""),
       tags: Array.isArray(data.tags) ? data.tags.map(String) : [],
       texts: extractTexts(body),
@@ -204,7 +231,7 @@ export function popupTitle(post: PhotoPost): string {
 
 /**
  * 팝업 제목 밑에 보여줄 본문: 인스타그램(ig-)·페이스북(fb-)에서 온 글만.
- * 제목은 본문 첫 문장에서 만들어지므로 제목과 같은 글자는 빼고, 그 줄의 해시태그는 남긴다.
+ * 제목은 본문 첫 문장에서 만들어지므로 (글 파일의) 제목과 같은 글자는 빼고, 그 줄의 해시태그는 남긴다.
  * 해시태그를 제목으로 쓴 글은 본문을 비운다.
  */
 export function popupText(post: PhotoPost): string {
@@ -213,7 +240,7 @@ export function popupText(post: PhotoPost): string {
   let titleSeen = false;
   return post.texts
     .map((line) => {
-      if (titleSeen || line.replace(TAG, "").replace(/\s+/g, " ").trim() !== post.title) return line;
+      if (titleSeen || line.replace(TAG, "").replace(/\s+/g, " ").trim() !== post.sourceTitle) return line;
       titleSeen = true;
       return (line.match(TAG) ?? []).join(" ");
     })
