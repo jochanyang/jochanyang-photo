@@ -43,4 +43,4 @@ PHOTO_DEPLOY_DIR=/path/to/webroot/photo BLOG_IMAGES_DIR=/path/to/webroot/blog/im
 
 ## 숨기기
 
-블로그 데이터의 `data/hidden.json`을 읽어 `posts`(블로그에서도 숨긴 글)·`photoPosts`(사진 사이트에서만 뺄 글)에 있는 글과 `photos`(`<logNo>/<파일>`)에 있는 사진을 뺍니다. 운영 서버에서는 관리 콘솔이 이 파일을 고칩니다.
+블로그 데이터의 `data/hidden.json`을 읽어 `posts`(블로그에서도 숨긴 글)·`photoPosts`(사진 사이트에서만 뺄 글)에 있는 글과 `photos`(`<logNo>/<파일>`)에 있는 사진을 뺍니다. 운영 서버에서는 관리 콘솔이 이 파일을 고칩니다. `categories`(`<logNo>=<categoryNo>`)로 카테고리를 바꾼 글은 바꾼 카테고리를 기준으로 넣거나 뺍니다.
