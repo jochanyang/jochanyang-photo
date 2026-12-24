@@ -14,12 +14,14 @@ if (root && sentinel && dataEl) {
     [all[i], all[j]] = [all[j], all[i]];
   }
   const texts: Record<string, string> = JSON.parse(document.getElementById("gallery-texts")?.textContent || "{}");
+  const dates: Record<string, string> = JSON.parse(document.getElementById("gallery-dates")?.textContent || "{}");
   // 팝업은 화면과 같은 순서로 전체 사진을 넘긴다 (lightbox.ts 가 읽는다)
   (window as unknown as { __lbItems: unknown }).__lbItems = all.map(([src, , , t]) => ({
     src,
     alt: t,
     title: t,
     text: texts[src.split("/")[2]], // /images/<logNo>/<파일>
+    date: dates[src.split("/")[2]],
   }));
 
   const BATCH = 30;

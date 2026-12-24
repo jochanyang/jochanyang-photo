@@ -61,10 +61,16 @@ if (box && dataEl) {
   const step = (d: number) => {
     if (list().length > 1) show(idx + d);
   };
+  // 처음 열 때는 사진이 뜰 때까지 이전/다음 버튼을 숨긴다 (CSS .loading). 넘길 때는 이전 사진이 남아 있어 필요 없다
+  const loaded = () => box.classList.remove("loading");
+  img.addEventListener("load", loaded);
+  img.addEventListener("error", loaded);
   const open = (i: number) => {
     lastFocus = document.activeElement;
     box.hidden = false; // 본문 높이를 재려면 먼저 보여야 한다
+    box.classList.add("loading");
     show(i);
+    if (img.complete && img.naturalWidth) loaded();
     box.setAttribute("aria-hidden", "false");
     document.documentElement.classList.add("no-scroll");
     box.querySelector<HTMLButtonElement>(".lb-close")?.focus();
