@@ -1,0 +1,45 @@
+---
+// 검색: 블로그와 같은 Pagefind (배포 때 dist 를 색인한다). 사진 글 제목·본문·태그에서 찾고 첫 사진을 함께 보여 준다
+import BaseLayout from "../../layouts/BaseLayout.astro";
+---
+<BaseLayout title="검색" description="개발자 조찬양의 사진 기록 검색" activeNav="search" noindex={true}>
+  <div class="page-narrow">
+    <section class="intro intro-sm">
+      <p class="eyebrow">Search</p>
+      <h1>검색</h1>
+      <p>사진 글의 제목, 본문, 태그에서 찾습니다.</p>
+    </section>
+    <div class="search-box">
+      <div id="search"></div>
+    </div>
+  </div>
+
+  <link rel="stylesheet" href="/pagefind/pagefind-ui.css" />
+  <script is:inline src="/pagefind/pagefind-ui.js"></script>
+  <script is:inline>
+    window.addEventListener("DOMContentLoaded", () => {
+      const el = document.getElementById("search");
+      if (typeof PagefindUI === "undefined") {
+        if (el) el.textContent = "검색 색인을 불러오지 못했습니다. 잠시 뒤 다시 시도해 주세요.";
+        return;
+      }
+      new PagefindUI({
+        element: "#search",
+        showSubResults: false,
+        showImages: true,
+        translations: {
+          placeholder: "검색어 (예: 천안, 카페)",
+          clear_search: "지우기",
+          load_more: "더 보기",
+          search_label: "사진 검색",
+          filters_label: "필터",
+          zero_results: "'[SEARCH_TERM]'에 대한 검색 결과가 없습니다.",
+          many_results: "'[SEARCH_TERM]' 검색 결과 [COUNT]건",
+          one_result: "'[SEARCH_TERM]' 검색 결과 1건",
+          searching: "'[SEARCH_TERM]' 검색 중...",
+        },
+      });
+      document.querySelector("#search input")?.focus();
+    });
+  </script>
+</BaseLayout>

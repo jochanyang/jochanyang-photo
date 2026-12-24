@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
+    "index": "pagefind --site dist",
     "preview": "astro preview",
     "deploy": "bash scripts/deploy.sh"
   },
@@ -15,5 +16,8 @@
     "astro": "^5.18.2",
     "image-size": "^2.0.2",
     "js-yaml": "^4.1.0"
+  },
+  "devDependencies": {
+    "pagefind": "^1.6.0"
   }
 }
