@@ -39,10 +39,13 @@ interface Category {
   categoryName: string;
 }
 
-function categoryNos(): Set<string> {
+/** nos: 사진 사이트에 나올 카테고리 번호, all: 네이버에 있는 전체 카테고리 번호 */
+function categoryNos(): { nos: Set<string>; all: Set<string> } {
   const nos = new Set<string>();
+  const all = new Set<string>();
   try {
     const cats: Category[] = JSON.parse(fs.readFileSync(path.join(DATA_DIR, "categories.json"), "utf-8"));
+    cats.forEach((c) => all.add(c.categoryNo));
     const root = cats.filter((c) => CATEGORY_NAMES.includes(c.categoryName)).map((c) => c.categoryNo);
     root.forEach((n) => nos.add(n));
     // 하위 카테고리도 포함
@@ -50,25 +53,28 @@ function categoryNos(): Set<string> {
   } catch {
     /* categories.json 이 없으면 이름으로만 거른다 */
   }
-  return nos;
+  return { nos, all };
 }
 
 /**
  * 숨김 목록 (블로그 데이터 data/hidden.json, 관리 도구가 쓴다)
  *   posts: 블로그·사진 사이트 모두에서 뺄 글, photoPosts: 사진 사이트에서만 뺄 글, photos: 뺄 사진 "<logNo>/<파일>"
+ *   categories: 글별로 지정한 카테고리 "<logNo>=<categoryNo>" (글 파일의 카테고리보다 우선)
  */
 interface Hidden {
   posts: Set<string>;
   photoPosts: Set<string>;
   photos: Set<string>;
+  categories: Map<string, string>;
 }
 
 function readHidden(): Hidden {
-  const empty = { posts: new Set<string>(), photoPosts: new Set<string>(), photos: new Set<string>() };
+  const empty = { posts: new Set<string>(), photoPosts: new Set<string>(), photos: new Set<string>(), categories: new Map<string, string>() };
   try {
     const raw = JSON.parse(fs.readFileSync(path.join(DATA_DIR, "data", "hidden.json"), "utf-8"));
     const set = (v: unknown) => new Set<string>(Array.isArray(v) ? v.map(String) : []);
-    return { posts: set(raw?.posts), photoPosts: set(raw?.photoPosts), photos: set(raw?.photos) };
+    const categories = new Map([...set(raw?.categories)].filter((s) => s.includes("=")).map((s) => s.split("=", 2) as [string, string]));
+    return { posts: set(raw?.posts), photoPosts: set(raw?.photoPosts), photos: set(raw?.photos), categories };
   } catch {
     return empty;
   }
@@ -149,7 +155,7 @@ let cache: PhotoPost[] | null = null;
 
 export function getPhotoPosts(): PhotoPost[] {
   if (cache) return cache;
-  const nos = categoryNos();
+  const { nos, all } = categoryNos();
   const hidden = readHidden();
   const posts: PhotoPost[] = [];
   if (!fs.existsSync(POSTS_DIR)) {
@@ -160,9 +166,12 @@ export function getPhotoPosts(): PhotoPost[] {
     const parsed = parse(path.join(POSTS_DIR, name));
     if (!parsed) continue;
     const { data, body } = parsed;
-    const catNo = String(data.categoryNo ?? "");
-    if (!(nos.has(catNo) || CATEGORY_NAMES.includes(String(data.categoryName ?? "")))) continue;
     const logNo = String(data.logNo ?? name.replace(/\.md$/, ""));
+    const override = hidden.categories.get(logNo) ?? "";
+    const wanted = all.has(override)
+      ? nos.has(override)
+      : nos.has(String(data.categoryNo ?? "")) || CATEGORY_NAMES.includes(String(data.categoryName ?? ""));
+    if (!wanted) continue;
     if (!/^[A-Za-z0-9_-]+$/.test(logNo)) continue;
     if (hidden.posts.has(logNo) || hidden.photoPosts.has(logNo)) continue;
     const photos = extractPhotos(logNo, body, hidden.photos);
