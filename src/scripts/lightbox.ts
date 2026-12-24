@@ -1,4 +1,6 @@
-// 사진 팝업: [data-lb-index] 클릭으로 열기 (나중에 추가된 요소도 됨), ‹ ›·←/→·스와이프로 이전/다음, Esc·배경 클릭으로 닫기
+// 사진 팝업: [data-lb-index] 클릭으로 열기 (나중에 추가된 요소도 됨)
+//  - 이전/다음: ‹ ›·←/→·스와이프, 팝업 왼쪽/오른쪽 절반 아무 곳이나 클릭 (Google 포토·Flickr 처럼, 캡션 영역은 제외)
+//  - 닫기: ×·Esc (배경 클릭은 넘기기라 닫지 않는다. 사진이 1장뿐이면 배경 클릭으로도 닫는다)
 interface LbItem {
   src: string;
   alt: string;
@@ -80,6 +82,7 @@ if (box && dataEl) {
     box.setAttribute("aria-hidden", "true");
     document.documentElement.classList.remove("no-scroll");
     img.removeAttribute("src");
+    delete box.dataset.side;
     (lastFocus as HTMLElement | null)?.focus?.();
   };
 
@@ -97,9 +100,31 @@ if (box && dataEl) {
   box.querySelector(".lb-close")!.addEventListener("click", close);
   box.querySelector(".lb-prev")!.addEventListener("click", (e) => (e.stopPropagation(), step(-1)));
   box.querySelector(".lb-next")!.addEventListener("click", (e) => (e.stopPropagation(), step(1)));
+  // 왼쪽/오른쪽 절반 클릭으로 넘기기. 캡션(본문 스크롤·글 보기 링크)과 버튼은 제외
+  const sideOf = (e: MouseEvent): -1 | 1 | 0 => {
+    const t = e.target as Element | null;
+    if (!t || t.closest(".lb-caption, button")) return 0;
+    return e.clientX < window.innerWidth / 2 ? -1 : 1;
+  };
+  let swipedAt = 0;
   box.addEventListener("click", (e) => {
-    if (e.target === box || e.target === box.querySelector(".lb-figure")) close();
+    if (Date.now() - swipedAt < 400) return; // 스와이프 직후 클릭 무시
+    const s = sideOf(e);
+    if (!s) return;
+    if (list().length < 2) close();
+    else step(s);
   });
+  // 마우스가 있는 쪽 버튼을 진하게 (CSS [data-side], 마우스일 때만)
+  box.addEventListener("pointermove", (e) => {
+    if (e.pointerType !== "mouse") return; // 터치는 강조하지 않는다
+    const s = list().length > 1 ? sideOf(e) : 0;
+    const v = s < 0 ? "prev" : s > 0 ? "next" : "";
+    if ((box.dataset.side || "") !== v) {
+      if (v) box.dataset.side = v;
+      else delete box.dataset.side;
+    }
+  });
+  box.addEventListener("mouseleave", () => delete box.dataset.side);
   document.addEventListener("keydown", (e) => {
     if (box.hidden) return;
     if (e.key === "Escape") close();
@@ -118,11 +143,21 @@ if (box && dataEl) {
     }
   });
   let x0: number | null = null;
-  box.addEventListener("touchstart", (e) => (x0 = e.touches[0].clientX), { passive: true });
+  box.addEventListener(
+    "touchstart",
+    (e) => {
+      x0 = e.touches[0].clientX;
+      delete box.dataset.side; // 터치 화면에서는 마지막으로 누른 쪽 강조가 남지 않게
+    },
+    { passive: true }
+  );
   box.addEventListener("touchend", (e) => {
     if (x0 === null) return;
     const dx = e.changedTouches[0].clientX - x0;
-    if (Math.abs(dx) > 50) step(dx < 0 ? 1 : -1);
+    if (Math.abs(dx) > 50) {
+      swipedAt = Date.now();
+      step(dx < 0 ? 1 : -1);
+    }
     x0 = null;
   });
 }
