@@ -134,8 +134,8 @@ img { display: block; max-width: 100%; height: auto; }
 .search-btn:hover, .search-btn[aria-current="page"] { color: var(--foreground); background: rgb(var(--ink) / 0.08); }
 .search-btn:focus-visible { outline: 2px solid var(--ring); outline-offset: 1px; }
 .search-btn svg { width: 16px; height: 16px; }
-/* 검색 화면 (Pagefind UI) */
-:root {
+/* 검색 화면 (Pagefind UI): pagefind-ui.css 가 나중에 :root 로 기본값을 다시 쓰므로 검색 상자에 둔다 */
+.search-box {
   --pagefind-ui-scale: 0.95;
   --pagefind-ui-primary: var(--ring);
   --pagefind-ui-text: var(--foreground);

@@ -28,7 +28,8 @@ echo "[1/3] Astro build (data: $PHOTO_DATA_DIR)..."
 rm -rf dist .photo-images.txt
 npm run build
 # 검색 색인 (블로그와 같은 Pagefind): dist/pagefind/
-npx pagefind --site dist
+npm run index
+[ -s dist/pagefind/pagefind-ui.js ] || { echo "검색 색인(dist/pagefind) 없음" >&2; exit 1; }
 [ -s dist/index.html ] || { echo "dist/index.html 없음" >&2; exit 1; }
 [ -s .photo-images.txt ] || { echo ".photo-images.txt 없음 (사진 0장?)" >&2; exit 1; }
 
