@@ -1,4 +1,4 @@
-# 조찬양 사진 (photo.jochanyang.com)
+# 개발자 조찬양 💻 | 사진 (photo.jochanyang.com)
 
 블로그([blog.jochanyang.com](https://blog.jochanyang.com))의 **'사진'·'인스타그램' 카테고리** 글만 모아 매슨리(Masonry) 그리드와 페이지 나눔으로 보여주는 정적 사이트입니다. (Astro 5)
 
