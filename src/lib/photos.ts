@@ -183,20 +183,33 @@ export function getPhotoPosts(): PhotoPost[] {
   return posts;
 }
 
+/** 해시태그만 있어 제목이 "인스타그램 날짜"로 만들어진 글인지 */
+function isTagOnlyInstagram(post: PhotoPost): boolean {
+  return /^ig-/.test(post.logNo) && /^인스타그램 \d{4}\.\d{2}\.\d{2}$/.test(post.title) && post.tags.length > 0;
+}
+
+/** 팝업 제목: 해시태그만 있는 인스타그램 글은 "인스타그램 날짜" 대신 해시태그를 쓴다 */
+export function popupTitle(post: PhotoPost): string {
+  return isTagOnlyInstagram(post) ? post.tags.map((t) => `#${t}`).join(" ") : post.title;
+}
+
 /**
- * 팝업에 보여줄 제목·본문.
- * 인스타그램(ig-)·페이스북(fb-)에서 온 글은 해시태그를 제목으로 쓰고, 본문은 "인스타그램 날짜" + 글 내용으로 한다.
- * 해시태그가 없으면 원래 제목을 쓴다. 다른 글은 제목만 보여준다.
+ * 팝업 제목 밑에 보여줄 본문: 인스타그램(ig-)·페이스북(fb-)에서 온 글만.
+ * 제목은 본문 첫 문장에서 만들어지므로 제목과 같은 글자는 빼고, 그 줄의 해시태그는 남긴다.
+ * 해시태그를 제목으로 쓴 글은 본문을 비운다.
  */
-export function popupCaption(post: PhotoPost): { title: string; text: string } {
-  const source = /^ig-/.test(post.logNo) ? "인스타그램" : /^fb-/.test(post.logNo) ? "페이스북" : "";
-  if (!source) return { title: post.title, text: "" };
-  const title = post.tags.length > 0 ? post.tags.map((t) => `#${t}`).join(" ") : post.title;
-  // 줄 앞뒤에 몰려 있는 해시태그는 제목과 겹치므로 빼고, 문장 중간의 해시태그는 남긴다
-  const EDGE_TAGS = /^(?:\s*#[\p{L}\p{N}_]+)+\s*|(?:\s*#[\p{L}\p{N}_]+)+\s*$/gu;
-  const lines = post.texts.map((line) => (post.tags.length > 0 ? line.replace(EDGE_TAGS, "").trim() : line));
-  const text = [`${source} ${formatDate(post.date)}`, ...lines].filter((line) => line && line !== title).join("\n");
-  return { title, text };
+export function popupText(post: PhotoPost): string {
+  if (!/^(ig|fb)-/.test(post.logNo) || isTagOnlyInstagram(post)) return "";
+  const TAG = /#[\p{L}\p{N}_]+/gu;
+  let titleSeen = false;
+  return post.texts
+    .map((line) => {
+      if (titleSeen || line.replace(TAG, "").replace(/\s+/g, " ").trim() !== post.title) return line;
+      titleSeen = true;
+      return (line.match(TAG) ?? []).join(" ");
+    })
+    .filter(Boolean)
+    .join("\n");
 }
 
 export function formatDate(iso: string): string {
