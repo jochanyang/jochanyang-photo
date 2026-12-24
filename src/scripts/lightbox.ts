@@ -3,6 +3,7 @@ interface LbItem {
   src: string;
   alt: string;
   title?: string;
+  text?: string;
   date?: string;
   href?: string;
 }
@@ -20,6 +21,7 @@ if (box && dataEl) {
   const title = box.querySelector<HTMLElement>(".lb-title")!;
   const date = box.querySelector<HTMLElement>(".lb-date")!;
   const link = box.querySelector<HTMLAnchorElement>(".lb-link")!;
+  const text = box.querySelector<HTMLElement>(".lb-text")!;
   let idx = 0;
   let lastFocus: Element | null = null;
 
@@ -29,6 +31,9 @@ if (box && dataEl) {
     if (it) new Image().src = it.src;
   };
 
+  // 본문 높이만큼 사진을 줄여 화면 안에 함께 들어오게 한다 (CSS --lb-text-h)
+  const fit = () => box.style.setProperty("--lb-text-h", `${text.hidden ? 0 : text.offsetHeight + 4}px`);
+
   const show = (i: number) => {
     const items = list();
     idx = (i + items.length) % items.length;
@@ -37,11 +42,15 @@ if (box && dataEl) {
     img.alt = it.alt;
     title.textContent = it.title || "";
     date.textContent = it.date || "";
+    text.textContent = it.text || "";
+    text.hidden = !it.text;
+    text.scrollTop = 0;
     title.hidden = !it.title;
     date.hidden = !it.date;
     link.hidden = !it.href;
     if (it.href) link.href = it.href;
-    caption.hidden = !it.title && !it.date && !it.href;
+    caption.hidden = !it.title && !it.date && !it.href && !it.text;
+    fit();
     count.textContent = `${idx + 1} / ${items.length}`;
     box.classList.toggle("single", items.length < 2);
     if (items.length > 1) {
@@ -54,8 +63,8 @@ if (box && dataEl) {
   };
   const open = (i: number) => {
     lastFocus = document.activeElement;
+    box.hidden = false; // 본문 높이를 재려면 먼저 보여야 한다
     show(i);
-    box.hidden = false;
     box.setAttribute("aria-hidden", "false");
     document.documentElement.classList.add("no-scroll");
     box.querySelector<HTMLButtonElement>(".lb-close")?.focus();
@@ -68,6 +77,7 @@ if (box && dataEl) {
     (lastFocus as HTMLElement | null)?.focus?.();
   };
 
+  window.addEventListener("resize", () => !box.hidden && fit());
   document.addEventListener("click", (e) => {
     const el = (e.target as Element | null)?.closest?.<HTMLElement>("[data-lb-index]");
     if (!el) return;
