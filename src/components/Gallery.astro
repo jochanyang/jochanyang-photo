@@ -3,12 +3,12 @@
 //  - 순서는 방문할 때마다 브라우저에서 섞는다 (빌드 때 섞으면 다음 배포까지 같은 순서가 된다)
 //  - 30장씩 이어 붙이고, 팝업 ←/→ 는 화면과 같은 (섞인) 순서로 전체 사진을 넘긴다
 //  - JS 가 없으면 <noscript> 안의 목록을 CSS columns 로 보여준다
-import { formatDate, getPhotoPosts, popupText, popupTitle } from "../lib/photos";
+import { formatDate, getPhotoPosts, popupText } from "../lib/photos";
 import Lightbox from "./Lightbox.astro";
 
 // [src, width, height, 제목]
 const photos: [string, number, number, string][] = getPhotoPosts().flatMap((post) =>
-  post.photos.map((p) => [p.src, p.width, p.height, popupTitle(post)] as [string, number, number, string])
+  post.photos.map((p) => [p.src, p.width, p.height, post.title] as [string, number, number, string])
 );
 // 팝업에 보여줄 인스타그램·페이스북 글 본문 { logNo: 본문 } (사진마다 되풀이하지 않게 글 단위로 한 번만 싣는다)
 const texts = Object.fromEntries(getPhotoPosts().map((post) => [post.logNo, popupText(post)]).filter(([, t]) => t));
