@@ -19,6 +19,7 @@ interface Props {
   images?: string[];
 }
 // 사이트 이름은 블로그("개발자 조찬양 💻 | 블로그")와 같은 형식
+// 글 제목과 사이트 이름 사이는 " — " (사이트 이름 안의 " | " 와 구분되게)
 const SITE_TITLE = "개발자 조찬양 💻 | 사진";
 const {
   title,
@@ -30,7 +31,7 @@ const {
   images = [],
 } = Astro.props;
 const photoCount = getPhotoPosts().reduce((n, p) => n + p.photos.length, 0);
-const pageTitle = title && title !== SITE_TITLE ? `${title} | ${SITE_TITLE}` : SITE_TITLE;
+const pageTitle = title && title !== SITE_TITLE ? `${title} — ${SITE_TITLE}` : SITE_TITLE;
 const siteBase = Astro.site || new URL("https://photo.jochanyang.com");
 const canonical = new URL(Astro.url.pathname, siteBase).toString();
 const siteUrl = new URL("/", siteBase).toString();
