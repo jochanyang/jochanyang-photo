@@ -1,5 +1,5 @@
 ---
-// 사진 팝업. items 순서대로 ←/→ 로 넘긴다. 열기: [data-lb-index] 요소 클릭
+// 사진 팝업. items 순서대로 ←/→·좌우 절반 클릭·스와이프로 넘긴다. 열기: [data-lb-index] 요소 클릭, 닫기: ×·Esc
 export interface LbItem {
   src: string;
   alt: string;
@@ -17,7 +17,7 @@ const { items, count = true } = Astro.props;
 ---
 <script type="application/json" id="lb-data" set:html={JSON.stringify(items).replace(/</g, "\\u003c")} />
 <div class="lightbox" data-no-count={count ? undefined : ""} hidden aria-hidden="true" role="dialog" aria-modal="true" aria-label="사진 보기">
-  <button class="lb-close" type="button" aria-label="닫기">×</button>
+  <button class="lb-close" type="button" aria-label="닫기" title="닫기 (Esc)">×</button>
   <figure class="lb-figure">
     <!-- 이전/다음 버튼은 사진 틀 안에 두어 사진 좌우 바로 옆에 붙인다 (넓은 화면에서도 멀어지지 않게) -->
     <div class="lb-stage">

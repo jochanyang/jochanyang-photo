@@ -248,15 +248,29 @@ body { padding-bottom: calc(var(--footer-h) + 40px); }
 .lightbox button:hover { color: var(--lb-btn-hover); }
 .lb-prev, .lb-next {
   top: 50%; transform: translateY(-50%);
-  width: 56px; height: 56px; padding: 0 !important;
+  width: 64px; height: 64px; padding: 0 !important;
   border-radius: 50%; display: flex; align-items: center; justify-content: center;
-  background: var(--lb-btn-bg) !important; font-size: 34px !important;
-  transition: background 0.15s;
+  background: var(--lb-btn-bg) !important; font-size: 38px !important;
+  opacity: 0.6; transition: background 0.15s, opacity 0.15s;
 }
 .lb-prev:hover, .lb-next:hover { background: var(--lb-btn-bg-hover) !important; }
-.lb-close { top: 10px; right: 14px; }
-.lb-prev { left: -68px; }
-.lb-next { right: -68px; }
+.lb-prev { left: -72px; }
+.lb-next { right: -72px; }
+/* 좌우 절반 클릭으로 넘기기: 마우스가 있는 쪽 버튼만 진하게 (lightbox.ts 가 data-side 를 정한다) */
+.lightbox[data-side] { cursor: pointer; }
+.lightbox[data-side="prev"] .lb-prev, .lightbox[data-side="next"] .lb-next {
+  opacity: 1; color: var(--lb-btn-hover); background: var(--lb-btn-bg-hover) !important;
+}
+.lb-caption { cursor: auto; }
+/* 닫기: 배경 클릭이 넘기기가 되므로 눈에 잘 띄고 누르기 쉬운 동그란 버튼으로 (다른 요소보다 위) */
+.lb-close {
+  top: 16px; right: 16px; z-index: 2;
+  width: 48px; height: 48px; padding: 0 !important;
+  border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  background: var(--lb-btn-bg) !important; font-size: 30px !important;
+  transition: background 0.15s;
+}
+.lb-close:hover { background: var(--lb-btn-bg-hover) !important; }
 /* 처음 열 때 사진이 뜨기 전에는 틀 크기가 0 이라 버튼이 가운데 몰리므로 잠깐 숨긴다 */
 .lightbox.loading .lb-prev, .lightbox.loading .lb-next { visibility: hidden; }
 .lightbox.single .lb-prev, .lightbox.single .lb-next, .lightbox.single .lb-count { display: none; }
@@ -282,7 +296,8 @@ body { padding-bottom: calc(var(--footer-h) + 40px); }
   .lb-stage { position: static; }
   .lb-img { max-width: 100vw; max-height: calc(100vh - 128px - 4.5em - var(--lb-text-h, 0px)); min-height: 0; }
   .lb-caption { max-width: 100vw; padding: 0 12px; }
-  .lb-prev, .lb-next { top: auto; bottom: 6px; transform: none; width: 48px; height: 48px; }
+  .lb-prev, .lb-next { top: auto; bottom: 6px; transform: none; width: 48px; height: 48px; font-size: 32px !important; }
+  .lb-close { top: 10px; right: 10px; width: 44px; height: 44px; }
   .lb-prev { left: 12px; }
   .lb-next { right: 12px; }
 }
