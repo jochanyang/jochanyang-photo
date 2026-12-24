@@ -3,7 +3,8 @@
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { buildTagBuckets, getPhotoPosts } from "../../lib/photos";
 
-const buckets = buildTagBuckets(getPhotoPosts());
+// 글이 2개 이상인 태그만 목록에 보여 준다 (1개짜리 태그 페이지는 글 안 태그 링크용으로 그대로 만든다)
+const buckets = buildTagBuckets(getPhotoPosts()).filter((b) => b.posts.length >= 2);
 ---
 <BaseLayout title="태그" description="개발자 조찬양의 사진 기록 태그 모음" activeNav="tags">
   <div class="page-narrow">

@@ -213,7 +213,7 @@ export function getPhotoPosts(): PhotoPost[] {
       title: hidden.titles.get(logNo)?.trim() || sourceTitle || "(제목 없음)",
       sourceTitle,
       date: String(data.date ?? ""),
-      tags: Array.isArray(data.tags) ? data.tags.map(String) : [],
+      tags: Array.isArray(data.tags) ? data.tags.map((t: unknown) => String(t).trim()).filter(Boolean) : [],
       texts: extractTexts(body),
       naverUrl: data.naverUrl ? String(data.naverUrl) : null,
       blogUrl: `https://blog.jochanyang.com/posts/${logNo}/`,

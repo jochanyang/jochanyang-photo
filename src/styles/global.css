@@ -357,7 +357,7 @@ body { padding-bottom: calc(var(--footer-h) + 40px); }
 
 @media (max-width: 640px) {
   :root { --gap: 10px; }
-  .wrap { padding: 0 12px; }
+  .wrap { padding-left: 12px; padding-right: 12px; }
   .footer-inner { font-size: 11px; gap: 8px; }
   .footer-links { gap: 10px; }
   .intro { padding: 36px 0 24px; }
