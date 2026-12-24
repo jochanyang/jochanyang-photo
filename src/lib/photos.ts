@@ -62,11 +62,13 @@ function categoryNos(): { nos: Set<string>; all: Set<string> } {
  * 숨김 목록 (블로그 데이터 data/hidden.json, 관리 도구가 쓴다)
  *   posts: 블로그·사진 사이트 모두에서 뺄 글, photoPosts: 사진 사이트에서만 뺄 글, photos: 뺄 사진 "<logNo>/<파일>"
  *   categories: 글별로 지정한 카테고리 "<logNo>=<categoryNo>" (글 파일의 카테고리보다 우선)
+ *   photoInclude: 카테고리와 관계없이 사진 사이트에 넣을 글 (photoPosts·posts 빼기가 우선)
  *   titles: 글별로 바꾼 제목 "<logNo>=<제목>" (글 파일의 제목보다 우선, 제목에 = 가 있을 수 있어 첫 = 에서만 나눈다)
  */
 interface Hidden {
   posts: Set<string>;
   photoPosts: Set<string>;
+  photoInclude: Set<string>;
   photos: Set<string>;
   categories: Map<string, string>;
   titles: Map<string, string>;
@@ -86,6 +88,7 @@ function readHidden(): Hidden {
   const empty = {
     posts: new Set<string>(),
     photoPosts: new Set<string>(),
+    photoInclude: new Set<string>(),
     photos: new Set<string>(),
     categories: new Map<string, string>(),
     titles: new Map<string, string>(),
@@ -96,6 +99,7 @@ function readHidden(): Hidden {
     return {
       posts: set(raw?.posts),
       photoPosts: set(raw?.photoPosts),
+      photoInclude: set(raw?.photoInclude),
       photos: set(raw?.photos),
       categories: pairs(set(raw?.categories)),
       titles: pairs(set(raw?.titles)),
@@ -193,9 +197,10 @@ export function getPhotoPosts(): PhotoPost[] {
     const { data, body } = parsed;
     const logNo = String(data.logNo ?? name.replace(/\.md$/, ""));
     const override = hidden.categories.get(logNo) ?? "";
-    const wanted = all.has(override)
+    const inCategory = all.has(override)
       ? nos.has(override)
       : nos.has(String(data.categoryNo ?? "")) || CATEGORY_NAMES.includes(String(data.categoryName ?? ""));
+    const wanted = inCategory || hidden.photoInclude.has(logNo);
     if (!wanted) continue;
     if (!/^[A-Za-z0-9_-]+$/.test(logNo)) continue;
     if (hidden.posts.has(logNo) || hidden.photoPosts.has(logNo)) continue;
