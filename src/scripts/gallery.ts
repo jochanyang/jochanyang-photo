@@ -51,6 +51,18 @@ if (root && sentinel && dataEl) {
     els.forEach(place);
   };
 
+  // 불러오기에 실패한 사진(요청 제한·일시적인 끊김)은 간격을 늘려 가며 몇 번 다시 불러온다
+  const RETRY_MS = [1500, 4000, 10000];
+  const retryOnError = (img: HTMLImageElement, src: string) => {
+    let tries = 0;
+    img.addEventListener("error", () => {
+      if (tries >= RETRY_MS.length) return;
+      // 한꺼번에 다시 몰리지 않게 조금씩 흩어 놓는다
+      const wait = RETRY_MS[tries++] * (1 + Math.random());
+      setTimeout(() => (img.src = src), wait);
+    });
+  };
+
   const make = (k: number) => {
     const [src, w, h, t] = all[k];
     const a = document.createElement("a");
@@ -58,6 +70,7 @@ if (root && sentinel && dataEl) {
     a.href = src;
     a.dataset.lbIndex = String(k);
     const img = document.createElement("img");
+    retryOnError(img, src);
     img.src = src;
     img.width = w;
     img.height = h;
