@@ -31,8 +31,8 @@ if (box && dataEl) {
     if (it) new Image().src = it.src;
   };
 
-  // 본문 높이만큼 사진을 줄여 화면 안에 함께 들어오게 한다 (CSS --lb-text-h)
-  const fit = () => box.style.setProperty("--lb-text-h", `${text.hidden ? 0 : text.offsetHeight + 4}px`);
+  // 제목 한 줄(약 24px)을 넘는 캡션 높이만큼 사진을 줄여 화면 안에 함께 들어오게 한다 (CSS --lb-text-h)
+  const fit = () => box.style.setProperty("--lb-text-h", `${Math.max(0, caption.offsetHeight - 24)}px`);
 
   const show = (i: number) => {
     const items = list();
