@@ -323,7 +323,7 @@ body { padding-bottom: calc(var(--footer-h) + 40px); }
 }
 .lightbox[hidden] { display: none; }
 /* 빠르게 여러 번 눌러 넘길 때 사진·버튼이 선택(파랗게)되거나 끌리지 않게. 캡션 글자는 선택할 수 있게 둔다 */
-.lightbox { -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+.lightbox { -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 .lightbox .lb-caption { -webkit-user-select: text; user-select: text; }
 .lb-img { -webkit-user-drag: none; }
 .lb-figure { margin: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; max-width: 100%; max-height: 100%; }
