@@ -129,6 +129,7 @@ if (box && dataEl) {
   let swipedAt = 0;
   box.addEventListener("click", (e) => {
     if (Date.now() - swipedAt < 400) return; // 스와이프 직후 클릭 무시
+    if (zoomed()) return; // 화면을 확대한 채 사진을 옮기려고 누른 것은 넘기기로 치지 않는다 (‹ › 버튼은 그대로)
     if (down && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 10) return; // 끌기
     down = null;
     const s = sideOf(e);
@@ -164,22 +165,45 @@ if (box && dataEl) {
       f[next].focus();
     }
   });
+  // 터치 넘기기: 한 손가락으로 가로로 50px 넘게 밀 때만. 두 손가락 확대(핀치)·확대한 채 끌기는 넘기지 않는다
+  //  - 핀치 중에는 손가락마다 touchstart/touchend 가 따로 와서, 막지 않으면 한 손가락을 뗄 때 스와이프로 잘못 읽힌다
+  const zoomed = () => (window.visualViewport?.scale ?? 1) > 1.01;
   let x0: number | null = null;
+  let y0 = 0;
+  let multi = false; // 이번 터치 동작에 손가락이 두 개 이상 닿았는지 (모든 손가락을 뗄 때까지 유지)
   box.addEventListener(
     "touchstart",
     (e) => {
-      x0 = e.touches[0].clientX;
+      if (e.touches.length === 1) {
+        multi = false;
+        x0 = e.touches[0].clientX;
+        y0 = e.touches[0].clientY;
+      } else {
+        multi = true;
+        x0 = null;
+      }
       delete box.dataset.side; // 터치 화면에서는 마지막으로 누른 쪽 강조가 남지 않게
     },
     { passive: true }
   );
   box.addEventListener("touchend", (e) => {
+    if (multi || zoomed()) {
+      swipedAt = Date.now(); // 핀치·확대 끌기 뒤에 따라오는 클릭으로 넘어가지 않게
+      if (e.touches.length === 0) multi = false;
+      x0 = null;
+      return;
+    }
     if (x0 === null) return;
     const dx = e.changedTouches[0].clientX - x0;
-    if (Math.abs(dx) > 50) {
+    const dy = e.changedTouches[0].clientY - y0;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) {
       swipedAt = Date.now();
       step(dx < 0 ? 1 : -1);
     }
     x0 = null;
+  });
+  box.addEventListener("touchcancel", () => {
+    x0 = null;
+    multi = false;
   });
 }
