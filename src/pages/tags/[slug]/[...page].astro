@@ -34,9 +34,16 @@ interface Props {
   totalCount: number;
 }
 const { tag, slug, posts, currentPage, totalPages, totalCount } = Astro.props;
+// 사진이 적은 태그 페이지는 검색 결과에 넣지 않는다(얇은 페이지 수천 개 방지). 링크는 따라간다
+const TAG_INDEX_MIN = 3;
 const excerpt = (p: PhotoPost) => p.texts.join(" ").replace(/\s+/g, " ").trim().slice(0, 160);
 ---
-<BaseLayout title={`#${tag}`} description={`#${tag} 태그가 붙은 사진 기록 ${totalCount}개`} activeNav="tags">
+<BaseLayout
+  title={currentPage > 1 ? `#${tag} (${currentPage}/${totalPages})` : `#${tag}`}
+  description={`#${tag} 태그가 붙은 사진 기록 ${totalCount}개${currentPage > 1 ? ` (${currentPage}/${totalPages} 페이지)` : ""}`}
+  activeNav="tags"
+  noindex={totalCount < TAG_INDEX_MIN}
+>
   <div class="page-narrow">
     <section class="intro intro-sm">
       <p class="crumb"><a href="/tags/">태그</a></p>
