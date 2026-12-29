@@ -412,7 +412,9 @@ body { padding-bottom: calc(var(--footer-h) + 40px); }
 
 /* 사이트 전환 줄 (www·blog·photo·video 공통) */
 .family-bar { position: relative; z-index: 11; border-bottom: 1px solid var(--line); font-family: var(--mono); font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; }
-.family-inner { display: flex; align-items: center; gap: 2px; height: 30px; overflow-x: auto; scrollbar-width: none; }
+html { scrollbar-gutter: stable; } /* 스크롤바 유무로 가운데 정렬(사이트 전환 줄)이 흔들리지 않게 */
+.family-inner { display: flex; align-items: center; gap: 2px; width: 100%; max-width: 1360px; height: 30px; margin: 0 auto; padding: 0 24px; overflow-x: auto; scrollbar-width: none; }
+@media (max-width: 639px) { .family-inner { padding: 0 12px; } }
 .family-inner::-webkit-scrollbar { display: none; }
 .family-bar a { flex-shrink: 0; padding: 3px 9px; border-radius: 999px; color: var(--subtle); transition: color .2s, background .2s; }
 .family-bar a:hover { color: var(--foreground); }
