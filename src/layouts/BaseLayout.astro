@@ -4,6 +4,7 @@ import "@fontsource-variable/geist-mono";
 import "../styles/global.css";
 import ThemeScript from "../components/ThemeScript.astro";
 import ThemeSwitch from "../components/ThemeSwitch.astro";
+import SiteFamily from "../components/SiteFamily.astro";
 import { getPhotoPosts } from "../lib/photos";
 
 interface Props {
@@ -118,6 +119,7 @@ const jsonLd =
   </head>
   <body>
     <div aria-hidden="true" class="page-bg"></div>
+    <SiteFamily current="photo" />
     <!-- 헤더: www.jochanyang.com · 블로그와 같은 디자인 -->
     <header class="site-header">
       <div class="wrap header-inner">
@@ -131,7 +133,6 @@ const jsonLd =
             {navItems.map((item) => (
               <a class="nav-link" href={item.href} aria-current={activeNav === item.key ? "page" : undefined}>{item.label}</a>
             ))}
-            <a class="nav-link" href="https://www.jochanyang.com/" target="_blank" rel="noopener noreferrer">Home ↗</a>
           </nav>
           <!-- 검색: 테마 전환 버튼 바로 왼쪽 (블로그와 같은 모양) -->
           <a href="/search/" class="search-btn" aria-label="검색" title="검색" aria-current={activeNav === "search" ? "page" : undefined}>
@@ -145,7 +146,6 @@ const jsonLd =
         {navItems.map((item) => (
           <a class="nav-link" href={item.href} aria-current={activeNav === item.key ? "page" : undefined}>{item.label}</a>
         ))}
-        <a class="nav-link" href="https://www.jochanyang.com/" target="_blank" rel="noopener noreferrer">Home ↗</a>
       </nav>
     </header>
     <main class="wrap">
@@ -156,8 +156,9 @@ const jsonLd =
       <div class="wrap footer-inner">
         <p>© {new Date().getFullYear()} JOCHANYANG<span class="footer-count"> · {photoCount.toLocaleString()} PHOTOS</span></p>
         <div class="footer-links">
-          <a href="https://blog.jochanyang.com/" target="_blank" rel="noopener noreferrer">블로그</a>
-          <a href="https://www.jochanyang.com" target="_blank" rel="noopener noreferrer">jochanyang.com</a>
+          <a href="https://www.jochanyang.com/">Home</a>
+          <a href="https://blog.jochanyang.com/">Blog</a>
+          <a href="https://video.jochanyang.com/">Video</a>
         </div>
       </div>
     </footer>
