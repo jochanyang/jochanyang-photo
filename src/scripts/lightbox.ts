@@ -1,6 +1,7 @@
 // 사진 팝업: [data-lb-index] 클릭으로 열기 (나중에 추가된 요소도 됨)
-//  - 이전/다음: ‹ ›·←/→·스와이프, 팝업 왼쪽/오른쪽 절반 아무 곳이나 클릭 (Google 포토·Flickr 처럼, 캡션 영역은 제외)
-//  - 닫기: ×·Esc (배경 클릭은 넘기기라 닫지 않는다. 사진이 1장뿐이면 배경 클릭으로도 닫는다)
+//  - Unsplash 처럼 흐린 배경 위 가운데 패널 (위: 제목·날짜·글 보기, 가운데: 사진, 아래: 본문)
+//  - 이전/다음: ‹ ›·←/→·스와이프, 패널 안 사진 높이 범위의 왼쪽/오른쪽 절반 클릭
+//  - 닫기: ×·Esc·패널 밖 배경 클릭 (사진이 1장뿐이면 사진 클릭으로도 닫는다)
 interface LbItem {
   src: string;
   alt: string;
@@ -19,6 +20,7 @@ if (box && dataEl) {
   const list = (): LbItem[] => (window as unknown as { __lbItems?: LbItem[] }).__lbItems ?? initial;
   const img = box.querySelector<HTMLImageElement>(".lb-img")!;
   const count = box.querySelector<HTMLElement>(".lb-count")!;
+  const panel = box.querySelector<HTMLElement>(".lb-panel")!;
   const caption = box.querySelector<HTMLElement>(".lb-caption")!;
   const title = box.querySelector<HTMLElement>(".lb-title")!;
   const date = box.querySelector<HTMLElement>(".lb-date")!;
@@ -33,8 +35,8 @@ if (box && dataEl) {
     if (it) new Image().src = it.src;
   };
 
-  // 제목 한 줄(약 24px)을 넘는 캡션 높이만큼 사진을 줄여 화면 안에 함께 들어오게 한다 (CSS --lb-text-h)
-  const fit = () => box.style.setProperty("--lb-text-h", `${Math.max(0, caption.offsetHeight - 24)}px`);
+  // 사진 아래 본문 높이만큼 사진을 줄여 한 화면에 함께 들어오게 한다 (CSS --lb-text-h)
+  const fit = () => box.style.setProperty("--lb-text-h", `${caption.hidden ? 0 : caption.offsetHeight}px`);
 
   // 방문 통계: 사진 보기는 게시글 기준으로 센다 (같은 글의 사진을 여러 장 넘겨도 한 화면에 1건, t.js 가 중복 제거)
   //  - 글 id 는 사진 주소 /images/<글 id>/<파일> 에서 읽는다
@@ -51,16 +53,17 @@ if (box && dataEl) {
     track(it);
     img.src = it.src;
     img.alt = it.alt;
-    title.textContent = it.title || "";
+    const t = it.title || box.dataset.postTitle || ""; // 글 상세에서는 사진마다 제목이 없어 글 제목을 쓴다
+    title.textContent = t;
     date.textContent = it.date || "";
     text.textContent = it.text || "";
     text.hidden = !it.text;
     text.scrollTop = 0;
-    title.hidden = !it.title;
+    title.hidden = !t;
     date.hidden = !it.date;
     link.hidden = !it.href;
     if (it.href) link.href = it.href;
-    caption.hidden = !it.title && !it.date && !it.href && !it.text;
+    caption.hidden = !it.text;
     fit();
     count.textContent = `${idx + 1} / ${items.length}`;
     box.classList.toggle("single", items.length < 2);
@@ -80,6 +83,7 @@ if (box && dataEl) {
     lastFocus = document.activeElement;
     box.hidden = false; // 본문 높이를 재려면 먼저 보여야 한다
     box.classList.add("loading");
+    box.scrollTop = 0;
     show(i);
     if (img.complete && img.naturalWidth) loaded();
     box.setAttribute("aria-hidden", "false");
@@ -113,10 +117,10 @@ if (box && dataEl) {
   // 사진 높이 범위(사진과 그 좌우 여백)만 넘기기로 치고, 사진 위·아래 빈 곳은 무시한다
   const sideOf = (e: MouseEvent): -1 | 1 | 0 => {
     const t = e.target as Element | null;
-    if (!t || t.closest(".lb-caption, button")) return 0;
+    if (!t || !t.closest(".lb-figure")) return 0; // 사진 칸(패널 가운데)만. 머리 줄·본문·배경·버튼 제외
     const r = img.getBoundingClientRect();
     if (!r.height || e.clientY < r.top || e.clientY > r.bottom) return 0;
-    return e.clientX < window.innerWidth / 2 ? -1 : 1;
+    return e.clientX < r.left + r.width / 2 ? -1 : 1;
   };
   // 빠른 연속 클릭(더블·트리플 클릭)이 글자·사진 선택이 되지 않게, 사진을 끌어 옮기지 않게 한다 (캡션 제외)
   img.draggable = false;
@@ -127,7 +131,7 @@ if (box && dataEl) {
     if (e.detail > 1 && sideOf(e)) e.preventDefault();
   });
   box.addEventListener("dragstart", (e) => {
-    if (!(e.target as Element | null)?.closest?.(".lb-caption")) e.preventDefault();
+    if (!(e.target as Element | null)?.closest?.(".lb-caption, .lb-head-info")) e.preventDefault();
   });
   let swipedAt = 0;
   box.addEventListener("click", (e) => {
@@ -135,6 +139,8 @@ if (box && dataEl) {
     if (zoomed()) return; // 화면을 확대한 채 사진을 옮기려고 누른 것은 넘기기로 치지 않는다 (‹ › 버튼은 그대로)
     if (down && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 10) return; // 끌기
     down = null;
+    // 패널 밖 배경(‹ › 버튼 제외)을 누르면 닫는다
+    if (!panel.contains(e.target as Node) && !(e.target as Element | null)?.closest?.("button")) return close();
     const s = sideOf(e);
     if (!s) return;
     if (list().length < 2) close();
