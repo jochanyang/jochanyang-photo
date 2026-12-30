@@ -110,6 +110,7 @@ const jsonLd =
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
     {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd).replace(/</g, "\\u003c")} />}
+    <link rel="alternate" type="application/rss+xml" title={`${SITE_TITLE} RSS`} href="/rss.xml" />
     <link rel="icon" href="/profile_white-180x180.png" />
     <link rel="apple-touch-icon" href="/profile_white-180x180.png" />
     <meta name="color-scheme" content="light dark" />
@@ -155,6 +156,9 @@ const jsonLd =
     <footer class="site-footer">
       <div class="wrap footer-inner">
         <p>© {new Date().getFullYear()} JOCHANYANG<span class="footer-count"> · {photoCount.toLocaleString()} PHOTOS</span></p>
+        <div class="footer-links">
+          <a href="/rss.xml">RSS</a>
+        </div>
       </div>
     </footer>
     <script src="../scripts/masonry.ts"></script>
