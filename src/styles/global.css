@@ -363,7 +363,8 @@ body { padding-bottom: calc(var(--footer-h) + 40px); }
 .lb-caption { cursor: auto; }
 /* 닫기: 배경 클릭이 넘기기가 되므로 눈에 잘 띄고 누르기 쉬운 동그란 버튼으로 (다른 요소보다 위) */
 .lb-close {
-  top: 16px; right: 16px; z-index: 2;
+  /* 넓은 화면에서 화면 끝까지 가지 않게 본문 폭(.wrap 1360px, 좌우 24px) 오른쪽 끝에 맞춘다 */
+  top: 16px; right: max(16px, calc((100vw - 1360px) / 2 + 24px)); z-index: 2;
   width: 48px; height: 48px; padding: 0 !important;
   border-radius: 50%; display: flex; align-items: center; justify-content: center;
   background: var(--lb-btn-bg) !important; font-size: 30px !important;
