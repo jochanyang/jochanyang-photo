@@ -152,9 +152,11 @@ img { display: block; max-width: 100%; height: auto; }
 /* header / footer (www 와 같은 모양) */
 .site-header {
   position: sticky; top: 0; z-index: 10;
-  background: var(--header-bg);
-  backdrop-filter: saturate(180%) blur(12px);
-  -webkit-backdrop-filter: saturate(180%) blur(12px);
+  /* 블로그 헤더와 같은 투명도: 배경색 75% + 흐림 12px.
+     -webkit- 을 뒤에 두면 빌드(CSS 압축)가 표준 속성을 지워 Chrome 에서 흐림이 빠지므로 반드시 앞에 둔다 */
+  background: color-mix(in oklab, var(--background) 75%, transparent);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--line);
 }
 .header-inner { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 64px; }
@@ -183,8 +185,8 @@ body { padding-bottom: calc(var(--footer-h) + 40px); }
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
   /* 블로그 하단바와 같은 투명도: 배경색 75% + 흐림 12px */
   background: color-mix(in oklab, var(--background) 75%, transparent);
+  -webkit-backdrop-filter: blur(12px);   /* -webkit- 먼저 (위 헤더 설명 참고) */
   backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
   border-top: 1px solid var(--line);
   padding-bottom: env(safe-area-inset-bottom);
 }
