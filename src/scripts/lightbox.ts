@@ -109,10 +109,13 @@ if (box && dataEl) {
   box.querySelector(".lb-close")!.addEventListener("click", close);
   box.querySelector(".lb-prev")!.addEventListener("click", (e) => (e.stopPropagation(), step(-1)));
   box.querySelector(".lb-next")!.addEventListener("click", (e) => (e.stopPropagation(), step(1)));
-  // 왼쪽/오른쪽 절반 클릭으로 넘기기. 캡션(본문 스크롤·글 보기 링크)과 버튼은 제외
+  // 왼쪽/오른쪽 절반 클릭으로 넘기기. 캡션(본문 스크롤·글 보기 링크)과 버튼은 제외.
+  // 사진 높이 범위(사진과 그 좌우 여백)만 넘기기로 치고, 사진 위·아래 빈 곳은 무시한다
   const sideOf = (e: MouseEvent): -1 | 1 | 0 => {
     const t = e.target as Element | null;
     if (!t || t.closest(".lb-caption, button")) return 0;
+    const r = img.getBoundingClientRect();
+    if (!r.height || e.clientY < r.top || e.clientY > r.bottom) return 0;
     return e.clientX < window.innerWidth / 2 ? -1 : 1;
   };
   // 빠른 연속 클릭(더블·트리플 클릭)이 글자·사진 선택이 되지 않게, 사진을 끌어 옮기지 않게 한다 (캡션 제외)
