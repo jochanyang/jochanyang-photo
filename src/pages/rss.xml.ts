@@ -5,7 +5,7 @@ import { getPhotoPosts, popupTitle, popupText } from "../lib/photos";
 const esc = (s: string) =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;");
 
-const SITE_TITLE = "조찬양 | 사진";
+const SITE_TITLE = "조찬양 사진";
 
 export const GET: APIRoute = ({ site }) => {
   const base = site!.toString().replace(/\/$/, "");

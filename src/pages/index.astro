@@ -5,7 +5,11 @@ import { getPhotoPosts } from "../lib/photos";
 
 const first = getPhotoPosts()[0]?.photos[0]?.src;
 ---
-<BaseLayout image={first} activeNav="photos">
+<BaseLayout
+  image={first}
+  description={`블로그의 '사진' 카테고리 모음. 개발자 조찬양의 사진 기록 ${getPhotoPosts().length.toLocaleString()}개.`}
+  activeNav="photos"
+>
   <section class="intro">
     <p class="eyebrow">Photographs</p>
     <h1>사진 기록</h1>
