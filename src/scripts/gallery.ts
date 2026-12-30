@@ -22,6 +22,7 @@ if (root && sentinel && dataEl) {
     title: t,
     text: texts[src.split("/")[2]], // /images/<logNo>/<파일>
     date: dates[src.split("/")[2]],
+    href: `/p/${src.split("/")[2]}/`, // 팝업 머리 줄 "글 보기"
   }));
 
   const BATCH = 30;
