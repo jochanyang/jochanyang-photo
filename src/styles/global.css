@@ -181,9 +181,10 @@ img { display: block; max-width: 100%; height: auto; }
 body { padding-bottom: calc(var(--footer-h) + 40px); }
 .site-footer {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
-  background: var(--header-bg);
-  backdrop-filter: saturate(180%) blur(12px);
-  -webkit-backdrop-filter: saturate(180%) blur(12px);
+  /* 블로그 하단바와 같은 투명도: 배경색 75% + 흐림 12px */
+  background: color-mix(in oklab, var(--background) 75%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   border-top: 1px solid var(--line);
   padding-bottom: env(safe-area-inset-bottom);
 }
