@@ -313,7 +313,7 @@ body { padding-bottom: calc(var(--footer-h) + 40px); }
   transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.35s;
 }
 .post-nav a:hover { transform: translateY(-2px); border-color: rgb(var(--ink) / 0.18); }
-.post-nav a.older { text-align: right; }
+.post-nav a.next { text-align: right; }
 .post-nav small { color: var(--subtle); font-family: var(--mono); font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase; }
 .post-nav span { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 

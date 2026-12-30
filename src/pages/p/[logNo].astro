@@ -77,8 +77,8 @@ const cols = post.photos.length >= 6 ? 3 : post.photos.length >= 2 ? 2 : 1;
     <p class="origin" data-pagefind-ignore><a href={post.blogUrl}>블로그에서 글 보기 ↗</a></p>
 
     <nav class="post-nav" data-pagefind-ignore>
-      {newer ? <a href={`/p/${newer.logNo}/`}><small>← 최신</small><span>{newer.title}</span></a> : <span />}
-      {older ? <a class="older" href={`/p/${older.logNo}/`}><small>이전 →</small><span>{older.title}</span></a> : <span />}
+      {older ? <a href={`/p/${older.logNo}/`} rel="prev"><small>← 이전</small><span>{older.title}</span></a> : <span />}
+      {newer ? <a class="next" href={`/p/${newer.logNo}/`} rel="next"><small>다음 →</small><span>{newer.title}</span></a> : <span />}
     </nav>
   </article>
 
