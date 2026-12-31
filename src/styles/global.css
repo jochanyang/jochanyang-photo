@@ -285,6 +285,12 @@ body { padding-bottom: calc(var(--footer-h) + 40px); }
 .masonry.is-js > .masonry-col > * { margin: 0; }
 
 /* gallery: 무작위·무한 스크롤 (gallery.ts 가 .masonry-col 로 나눈다) */
+/* 정렬 (랜덤/최신순) — 사진·영상 사이트 같은 모양 */
+.sort-bar { display: flex; justify-content: flex-end; gap: 0; margin: 0 0 16px auto; width: max-content; padding: 3px; border: 1px solid var(--line); border-radius: 999px; background: var(--soft); }
+.sort-bar[hidden] { display: none; }
+.sort-bar button { padding: 4px 12px; border: 0; border-radius: 999px; background: transparent; color: var(--muted-foreground); font: inherit; font-size: 13px; cursor: pointer; transition: color .15s, background .15s; }
+.sort-bar button:hover { color: var(--foreground); }
+.sort-bar button[aria-pressed="true"] { background: var(--background); color: var(--foreground); font-weight: 600; box-shadow: 0 1px 2px rgb(0 0 0 / .08); }
 .gallery { display: flex; gap: var(--gap); align-items: flex-start; }
 .gallery.is-js { min-height: 60vh; }
 .gallery > .masonry-col { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: var(--gap); }
