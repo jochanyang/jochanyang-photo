@@ -1,4 +1,5 @@
-// 무작위 순서 + 무한 스크롤 매슨리.
+// 무작위(기본) 또는 최신순 + 무한 스크롤 매슨리.
+// 정렬 버튼(#sort-bar, 랜덤/최신순)을 누르면 그 순서로 처음부터 다시 그린다. 고른 값은 이 탭에서만 기억한다(sessionStorage).
 // 이미지 width/height 로 비율을 알고 있으므로 로딩 전에도 가장 짧은 열을 계산할 수 있다.
 type Item = [string, number, number, string]; // [src, width, height, 제목]
 
@@ -7,23 +8,32 @@ const sentinel = document.getElementById("gallery-sentinel");
 const dataEl = document.getElementById("gallery-data");
 
 if (root && sentinel && dataEl) {
-  const all: Item[] = JSON.parse(dataEl.textContent || "[]");
-  // Fisher–Yates 섞기
-  for (let i = all.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [all[i], all[j]] = [all[j], all[i]];
-  }
+  // 빌드 데이터는 최신 글부터 (글 안에서는 본문 순서)
+  const latest: Item[] = JSON.parse(dataEl.textContent || "[]");
+  let all: Item[] = latest;
   const texts: Record<string, string> = JSON.parse(document.getElementById("gallery-texts")?.textContent || "{}");
   const dates: Record<string, string> = JSON.parse(document.getElementById("gallery-dates")?.textContent || "{}");
-  // 팝업은 화면과 같은 순서로 전체 사진을 넘긴다 (lightbox.ts 가 읽는다)
-  (window as unknown as { __lbItems: unknown }).__lbItems = all.map(([src, , , t]) => ({
-    src,
-    alt: t,
-    title: t,
-    text: texts[src.split("/")[2]], // /images/<logNo>/<파일>
-    date: dates[src.split("/")[2]],
-    href: `/p/${src.split("/")[2]}/`, // 팝업 머리 줄 "글 보기"
-  }));
+  const shuffled = () => {
+    const a = latest.slice();
+    // Fisher–Yates 섞기
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  };
+  const setOrder = (sort: string) => {
+    all = sort === "latest" ? latest : shuffled();
+    // 팝업은 화면과 같은 순서로 전체 사진을 넘긴다 (lightbox.ts 가 읽는다)
+    (window as unknown as { __lbItems: unknown }).__lbItems = all.map(([src, , , t]) => ({
+      src,
+      alt: t,
+      title: t,
+      text: texts[src.split("/")[2]], // /images/<logNo>/<파일>
+      date: dates[src.split("/")[2]],
+      href: `/p/${src.split("/")[2]}/`, // 팝업 머리 줄 "글 보기"
+    }));
+  };
 
   const BATCH = 30;
   const els: HTMLElement[] = [];
@@ -96,8 +106,7 @@ if (root && sentinel && dataEl) {
       place(el);
     }
     if (els.length >= all.length) {
-      io.disconnect();
-      sentinel.remove();
+      io.unobserve(sentinel);
     } else if (nearBottom() && !pending) {
       // 화면이 커서 한 번에 다 차지 않으면 다음 프레임에 이어서 더 붙인다
       pending = requestAnimationFrame(more);
@@ -108,10 +117,48 @@ if (root && sentinel && dataEl) {
     rootMargin: "0px 0px 1500px 0px",
   });
 
+  // 처음부터 다시 그리기 (정렬을 바꿀 때)
+  const start = (sort: string) => {
+    setOrder(sort);
+    cancelAnimationFrame(pending);
+    pending = 0;
+    io.unobserve(sentinel);
+    els.length = 0;
+    cols = [];
+    build();
+    more();
+    if (els.length < all.length) io.observe(sentinel);
+  };
+
   root.classList.add("is-js");
-  build();
-  more();
-  if (els.length < all.length) io.observe(sentinel);
+  const KEY = "photo-sort";
+  const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>("#sort-bar [data-sort]"));
+  const mark = (sort: string) => buttons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.sort === sort)));
+  let current = "random";
+  try {
+    if (sessionStorage.getItem(KEY) === "latest") current = "latest";
+  } catch {
+    /* 저장소를 못 쓰면 기본값(랜덤) */
+  }
+  mark(current);
+  const bar = document.getElementById("sort-bar");
+  if (bar) bar.hidden = false;
+  buttons.forEach((b) =>
+    b.addEventListener("click", () => {
+      const sort = b.dataset.sort === "latest" ? "latest" : "random";
+      // 랜덤은 다시 눌러도 새로 섞는다
+      if (sort === current && sort === "latest") return;
+      current = sort;
+      mark(sort);
+      try {
+        sessionStorage.setItem(KEY, sort);
+      } catch {
+        /* 무시 */
+      }
+      start(sort);
+    }),
+  );
+  start(current);
 
   let t = 0;
   new ResizeObserver(() => {
